@@ -149,7 +149,9 @@ var BookingService = (function () {
         calendarId: calendarResult.calendarId || '',
         meetSource: calendarResult.meetSource || '',
         department: input.department,
-        priority: input.priority
+        priority: input.priority,
+        // "ไม่ต้องสรุปประชุมนี้" (e.g. job interviews): never sent to Gemini.
+        summaryOptOut: meetingType === 'ONLINE' && (input.summaryOptOut === true || String(input.summaryOptOut) === 'true') ? 'true' : ''
       };
       try {
         DatabaseService.appendObject('bookings', booking);
@@ -181,6 +183,7 @@ var BookingService = (function () {
         meetingType: booking.meetingType,
         startTime: booking.startTime,
         endTime: booking.endTime,
+        summaryOptOut: booking.summaryOptOut === 'true',
         attendeeCount: attendeeEmails.length,
         attendeeEmails: attendeeEmails,
         meet: calendarResult.meetDetails || null,
@@ -323,6 +326,7 @@ var BookingService = (function () {
       roomName: booking.roomName,
       department: booking.department,
       priority: booking.priority || '',
+      summaryOptOut: String(booking.summaryOptOut) === 'true',
       meetingType: booking.meetingType,
       startTime: booking.startTime,
       endTime: booking.endTime,

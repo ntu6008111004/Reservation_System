@@ -239,7 +239,7 @@
 
   const SUMMARY_STATUS_LABELS = {
     WAITING: 'รอไฟล์วิดีโอ', UPLOADING: 'กำลังส่งวิดีโอให้ Gemini', PROCESSING: 'Gemini กำลังดูวิดีโอ',
-    SUMMARIZING: 'กำลังสรุปทีละช่วง', QUOTA: 'รอโควต้าฟรีของ Gemini',
+    SUMMARIZING: 'กำลังสรุปทีละช่วง', QUOTA: 'รอโควต้าฟรีของ Gemini', SKIPPED: 'ไม่สรุป',
     ERROR: 'สรุปไม่สำเร็จ จะลองใหม่', FAILED: 'สรุปไม่สำเร็จ', NO_SOURCE: 'ไม่มีวิดีโอให้สรุป'
   };
 
@@ -1379,6 +1379,7 @@
           ${/^[A-Za-z0-9_-]+$/.test(String(booking.recordingFolderId || '')) ? `<a href="https://drive.google.com/drive/folders/${booking.recordingFolderId}" target="_blank" rel="noopener">เปิดโฟลเดอร์ประชุม (วิดีโอ + ไฟล์ที่เกี่ยวข้อง)</a>` : ''}
           ${recordingIds.map((id, index) => `<a href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">ไฟล์บันทึก${recordingIds.length > 1 ? ` ${index + 1}` : ''}</a>`).join('')}
           ${summaryLinks(booking).join('')}
+          ${booking.summaryOptOut ? '<span class="muted">ไม่สรุปด้วย AI (ผู้จองเลือก)</span>' : ''}
           ${booking.gpsUrl ? `<a href="${safeUrl(booking.gpsUrl)}" target="_blank" rel="noopener">เปิด GPS / Google Maps</a>` : ''}
         </div>
         ${booking.canEditAttendees || booking.canCancel ? `
@@ -1553,9 +1554,10 @@
         const recordingIds = String(booking.recordingFileId || '').split(',').map((id) => id.trim()).filter((id) => /^[A-Za-z0-9_-]+$/.test(id));
         const recordingLinks = recordingIds.map((id, index) => `<a href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">ไฟล์บันทึก${recordingIds.length > 1 ? ` ${index + 1}` : ''}</a>`)
           .concat(summaryLinks(booking))
-          .concat(booking.summaryStatus && SUMMARY_STATUS_LABELS[booking.summaryStatus] ? [`<span class="muted">สรุปประชุม: ${escapeHtml(SUMMARY_STATUS_LABELS[booking.summaryStatus])}</span>`] : [])
+          .concat(String(booking.summaryOptOut) === 'true' ? ['<span class="muted">ไม่สรุปด้วย AI (ผู้จองเลือก)</span>']
+            : booking.summaryStatus && SUMMARY_STATUS_LABELS[booking.summaryStatus] ? [`<span class="muted">สรุปประชุม: ${escapeHtml(SUMMARY_STATUS_LABELS[booking.summaryStatus])}</span>`] : [])
           .join(' · ');
-        const canSummarize = isOnline && !isCancelled && booking.meetUrl && new Date(booking.endTime) < new Date() && state.meetingSummaryEnabled;
+        const canSummarize = isOnline && !isCancelled && booking.meetUrl && new Date(booking.endTime) < new Date() && state.meetingSummaryEnabled && String(booking.summaryOptOut) !== 'true';
         return `
           <tr>
             <td>${formatDateTime(booking.startTime)}<br><small class="muted">ถึง ${formatDateTime(booking.endTime)}</small></td>

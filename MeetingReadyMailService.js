@@ -37,7 +37,7 @@ var MeetingReadyMailService = (function () {
 
   // 'FULL' (video + summary), 'VIDEO_ONLY', or '' (wait for the summary).
   function kindFor(booking, record, now) {
-    if (!MeetingSummaryService.ready()) return 'VIDEO_ONLY';
+    if (!MeetingSummaryService.ready() || MeetingSummaryService.optedOut(booking)) return 'VIDEO_ONLY';
     if (record && record.status === 'DONE') return 'FULL';
     if (record && record.final) return 'VIDEO_ONLY';
     var filedAt = new Date(booking.recordingSyncedAt || booking.endTime).getTime();
@@ -72,8 +72,8 @@ var MeetingReadyMailService = (function () {
       ? '<p><b>ประชุมครั้งต่อไป:</b> ' + escapeHtml(summary.nextMeeting.date || 'ยังไม่ได้นัด') + '</p>' + list(summary.nextMeeting.agenda || [])
       : '';
     var heading = kind === 'FULL' ? 'วิดีโอและสรุปการประชุมพร้อมแล้ว' : 'วิดีโอบันทึกการประชุมพร้อมแล้ว';
-    var note = kind === 'FULL' ? ''
-      : MeetingSummaryService.ready() ? '<p style="color:#666">ระบบสรุปประชุมนี้ไม่สำเร็จ จึงส่งเฉพาะวิดีโอ</p>' : '';
+    var note = kind === 'FULL' || MeetingSummaryService.optedOut(booking) || !MeetingSummaryService.ready() ? ''
+      : '<p style="color:#666">ระบบสรุปประชุมนี้ไม่สำเร็จ จึงส่งเฉพาะวิดีโอ</p>';
     var html = '<div style="font-family:Sarabun,Arial,sans-serif;font-size:14px;color:#222">' +
       '<h2 style="color:#1a73e8;margin:0 0 4px">' + escapeHtml(heading) + '</h2>' +
       '<p style="margin:0 0 12px"><b>' + escapeHtml(booking.title) + '</b><br>' + escapeHtml(when) + '</p>' +

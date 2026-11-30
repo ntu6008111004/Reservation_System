@@ -1,6 +1,6 @@
 var DatabaseService = (function () {
   var SHEETS = {
-    bookings: ['id', 'createdAt', 'updatedAt', 'status', 'roomId', 'roomName', 'title', 'requesterName', 'requesterEmail', 'startTime', 'endTime', 'meetingType', 'meetUrl', 'calendarEventId', 'notes', 'createdBy', 'approvedBy', 'cancelledAt', 'gpsUrl', 'meetCode', 'meetSpaceName', 'meetConfigStatus', 'recordingFileId', 'recordingUrl', 'recordingSyncedAt', 'meetingSpaceId', 'conferenceRecordName', 'singletonSince', 'autoEndedAt', 'autoEndReason', 'autoEndStatus', 'attendeeEmails', 'memberId', 'requesterPhone', 'calendarId', 'meetSource', 'department', 'priority', 'recordingFolderId'],
+    bookings: ['id', 'createdAt', 'updatedAt', 'status', 'roomId', 'roomName', 'title', 'requesterName', 'requesterEmail', 'startTime', 'endTime', 'meetingType', 'meetUrl', 'calendarEventId', 'notes', 'createdBy', 'approvedBy', 'cancelledAt', 'gpsUrl', 'meetCode', 'meetSpaceName', 'meetConfigStatus', 'recordingFileId', 'recordingUrl', 'recordingSyncedAt', 'meetingSpaceId', 'conferenceRecordName', 'singletonSince', 'autoEndedAt', 'autoEndReason', 'autoEndStatus', 'attendeeEmails', 'memberId', 'requesterPhone', 'calendarId', 'meetSource', 'department', 'priority', 'recordingFolderId', 'summaryOptOut'],
     booking_index: ['key', 'bookingId', 'roomId', 'startTime', 'endTime', 'status'],
     admins: ['username', 'email', 'passwordHash', 'salt', 'role', 'active', 'mustChangePassword', 'createdAt', 'updatedAt'],
     admin_sessions: ['sessionId', 'username', 'tokenHash', 'createdAt', 'expiresAt', 'active'],

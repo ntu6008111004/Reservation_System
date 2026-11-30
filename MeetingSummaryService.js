@@ -752,6 +752,10 @@ var MeetingSummaryService = (function () {
     }
   }
 
+  function optedOut(booking) {
+    return String(booking && booking.summaryOptOut) === 'true';
+  }
+
   function candidates(now, done) {
     var from = since().getTime();
     return DatabaseService.listObjects('bookings').filter(function (booking) {
@@ -759,7 +763,7 @@ var MeetingSummaryService = (function () {
       var record = done[String(booking.id)];
       return booking.status === 'CONFIRMED' && booking.meetingType === 'ONLINE' && SystemAccountService.organizes(booking) &&
         (booking.meetSpaceName || booking.meetCode) &&
-        new Date(booking.startTime).getTime() >= from &&
+        new Date(booking.startTime).getTime() >= from && !optedOut(booking) &&
         end + WAIT_AFTER_END_MS <= now.getTime() && end + LOOKBACK_MS >= now.getTime() &&
         !(record && FINAL[record.status]);
     }).sort(function (a, b) { return new Date(a.endTime) - new Date(b.endTime); });
@@ -794,7 +798,7 @@ var MeetingSummaryService = (function () {
       var row = done[bookingId];
       if (!row || FINAL[row.status]) return;
       var booking = DatabaseService.findByKey('bookings', 'id', bookingId);
-      if (booking && new Date(booking.startTime).getTime() >= from) return;
+      if (booking && new Date(booking.startTime).getTime() >= from && !optedOut(booking)) return;
       if (row.uploadUrl) {
         Utils.safeRun('cancelUpload', function () {
           return UrlFetchApp.fetch(row.uploadUrl, { method: 'post', headers: gemini({ 'X-Goog-Upload-Command': 'cancel' }), muteHttpExceptions: true }).getResponseCode();
@@ -802,7 +806,7 @@ var MeetingSummaryService = (function () {
       }
       if (row.geminiFile) Utils.safeRun('deleteGeminiFile', function () { return deleteGeminiFile(row.geminiFile); });
       Utils.safeRun('clearSummaryParts', function () { return clearParts(bookingId); });
-      save(bookingId, Object.assign(resetUpload(), { status: 'SKIPPED', error: 'ประชุมก่อนเปิดใช้ระบบสรุป — ไม่สรุป และยกเลิกการส่งวิดีโอที่ค้างอยู่' }));
+      save(bookingId, Object.assign(resetUpload(), { status: 'SKIPPED', error: optedOut(booking) ? 'ผู้จองเลือกไม่ต้องสรุปประชุมนี้' : 'ประชุมก่อนเปิดใช้ระบบสรุป — ไม่สรุป และยกเลิกการส่งวิดีโอที่ค้างอยู่' }));
       row.status = 'SKIPPED';
       dropped.push(bookingId);
     });
@@ -830,6 +834,7 @@ var MeetingSummaryService = (function () {
     if (!booking) throw new Error('Booking not found');
     if (booking.meetingType !== 'ONLINE' || !(booking.meetSpaceName || booking.meetCode)) throw new Error('สรุปได้เฉพาะการประชุมออนไลน์ที่มีห้อง Google Meet');
     if (new Date(booking.endTime) > new Date()) throw new Error('การประชุมยังไม่จบ สรุปได้หลังประชุมเสร็จ');
+    if (optedOut(booking)) throw new Error('ผู้จองเลือก "ไม่ต้องสรุปประชุมนี้" ไว้ ระบบจึงไม่ส่งวิดีโอนี้ให้ AI');
     var previous = rows()[String(bookingId)] || null;
     var restart = previous && FINAL[previous.status] ? Object.assign({}, previous, resetUpload(), { attempts: 0, status: '' }) : previous;
     if (restart !== previous) Utils.safeRun('clearSummaryParts', function () { return clearParts(bookingId); });
@@ -874,6 +879,7 @@ var MeetingSummaryService = (function () {
   return {
     SCHEMA: SCHEMA,
     recordFor: recordFor,
+    optedOut: optedOut,
     ready: ready,
     DEFAULT_MODEL: DEFAULT_MODEL,
     since: since,

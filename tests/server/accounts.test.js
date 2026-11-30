@@ -313,5 +313,6 @@ test('the members sheet keeps its old columns in place and appends the new ones'
   assert.deepEqual(headers.slice(14), ['role', 'position', 'passwordHash', 'salt', 'passwordUpdatedAt']);
   const bookingHeaders = globalThis.DatabaseService.SHEETS.bookings;
   assert.equal(bookingHeaders[bookingHeaders.indexOf('department') + 1], 'priority');
-  assert.equal(bookingHeaders[bookingHeaders.length - 1], 'recordingFolderId');
+  // new columns are only ever appended (30 Nov 2026: summaryOptOut after recordingFolderId)
+  assert.deepEqual(bookingHeaders.slice(-2), ['recordingFolderId', 'summaryOptOut']);
 });
