@@ -93,6 +93,7 @@ globalThis.DatabaseService.upsertByKey('bookings', 'id', booked.data.id, {
   id: booked.data.id, startTime: new Date(end - 3 * 3600000).toISOString(), endTime: new Date(end).toISOString(), recordingFileId: 'vid-1'
 });
 globalThis.SettingsService.set('meeting_summary_enabled', 'true');
+globalThis.SettingsService.set('meeting_summary_since', '2026-01-01T00:00:00.000Z');
 g.mock.state.scriptProperties.GEMINI_API_KEY = 'demo';
 
 const runs = [];
@@ -182,6 +183,17 @@ ${slides.map((slide, index) => `<div class="slide-frame"><div class="slide">${sl
 <script>
 function fit(){document.querySelectorAll('.slide-frame').forEach(function(f){f.firstChild.style.transform='scale('+(f.clientWidth/960)+')';});}
 window.addEventListener('resize',fit);fit();
+// "#3" shows slide 3 alone at 960x540 (for screenshots)
+var only = Number(location.hash.slice(1));
+if (only) {
+  document.querySelector('h1').remove(); document.querySelector('p.meta').remove();
+  document.querySelectorAll('.n').forEach(function (el) { el.remove(); });
+  document.querySelectorAll('.slide-frame').forEach(function (frame, index) { if (index !== only - 1) frame.remove(); });
+  document.body.style.padding = '0'; document.body.style.background = '#fff';
+  var frame = document.querySelector('.slide-frame'); frame.style.margin = '0'; frame.style.borderRadius = '0'; frame.style.boxShadow = 'none';
+  document.querySelector('.wrap').style.maxWidth = '960px';
+  fit();
+}
 </script></body></html>`;
 
 fs.mkdirSync(OUT, { recursive: true });
