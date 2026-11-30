@@ -216,15 +216,19 @@
   }
 
   // A sign-in that the server no longer accepts (as opposed to a network or quota hiccup).
-  const AUTH_ERROR_PATTERN = /Admin session expired|Admin session token is required|เข้าสู่ระบบด้วยอีเมลและรหัสผ่านอีกครั้ง|กรุณาเข้าสู่ระบบ/;
+  // Plain text checks, not regex literals: Apps Script strips "//" comments when it serves the page,
+  // and a regex literal written with slashes made it cut a later line (30 Nov 2026 outage).
+  const AUTH_ERROR_TEXTS = ['Admin session expired', 'Admin session token is required', 'เข้าสู่ระบบด้วยอีเมลและรหัสผ่านอีกครั้ง', 'กรุณาเข้าสู่ระบบ'];
 
   function isAuthError(error) {
-    return !!error && AUTH_ERROR_PATTERN.test(String(error.message || ''));
+    const message = String((error && error.message) || '');
+    return !!error && AUTH_ERROR_TEXTS.some((text) => message.indexOf(text) !== -1);
   }
 
   // Links to the meeting summary (Slides deck, Doc, NotebookLM); only Google https links are shown.
   function summaryLinks(booking) {
-    const google = (url) => /^https:\/\/(docs\.google\.com|notebooklm\.(cloud\.)?google\.com)\//.test(String(url || ''));
+    const prefixes = ['https:' + '/' + '/docs.google.com/', 'https:' + '/' + '/notebooklm.google.com/', 'https:' + '/' + '/notebooklm.cloud.google.com/'];
+    const google = (url) => prefixes.some((prefix) => String(url || '').indexOf(prefix) === 0);
     const links = [];
     if (google(booking.summarySlidesUrl)) links.push(`<a href="${safeUrl(booking.summarySlidesUrl)}" target="_blank" rel="noopener">สไลด์สรุปประชุม (มีกราฟ)</a>`);
     if (google(booking.summaryDocUrl)) links.push(`<a href="${safeUrl(booking.summaryDocUrl)}" target="_blank" rel="noopener">เอกสารสรุปประชุม</a>`);
