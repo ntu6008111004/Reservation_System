@@ -278,7 +278,8 @@
     resultMessage.textContent = options.message || '';
     resultActions.innerHTML = '';
 
-    if (options.meetUrl && /^https?:\/\//i.test(options.meetUrl)) {
+    // [/][/] not \/\/ : Apps Script strips "//" comments from served pages and cut this line.
+    if (options.meetUrl && /^https?:[/][/]/i.test(options.meetUrl)) {
       const link = document.createElement('a');
       link.href = options.meetUrl;
       link.target = '_blank';
@@ -322,7 +323,7 @@
   // Only http(s) links are rendered; anything else (e.g. javascript:) becomes a dead link.
   function safeUrl(value) {
     const url = String(value || '').trim();
-    return /^https?:\/\//i.test(url) ? escapeHtml(url) : '#';
+    return /^https?:[/][/]/i.test(url) ? escapeHtml(url) : '#';
   }
 
   const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
