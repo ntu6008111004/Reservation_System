@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>อัปเดตระบบจองห้องประชุม — LINE</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; }
+  body { background: #fbf8f3; color: #2f3437; font-family: 'IBM Plex Sans Thai', 'Leelawadee UI', sans-serif; padding: 70px 72px 56px; display: flex; flex-direction: column; }
+  .tag { display: inline-block; align-self: flex-start; font-size: 26px; font-weight: 500; color: #5b7fae; background: #e8eef6; padding: 6px 22px; border-radius: 40px; }
+  h1 { font-size: 66px; font-weight: 700; line-height: 1.22; margin-top: 22px; }
+  h1 span { color: #5b7fae; }
+  .sub { font-size: 30px; color: #6b7176; margin-top: 14px; }
+  .steps { margin-top: 44px; display: flex; flex-direction: column; gap: 22px; position: relative; }
+  .steps::before { content: ''; position: absolute; left: 59px; top: 60px; bottom: 60px; border-left: 3px dashed #ddd4c6; }
+  .step { display: flex; align-items: center; gap: 30px; background: #fff; border: 2px solid #ece6dc; border-radius: 30px; padding: 22px 30px 22px 22px; position: relative; }
+  .ic { width: 76px; height: 76px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; }
+  .ic svg { width: 42px; height: 42px; }
+  .n { position: absolute; top: -6px; right: -6px; width: 32px; height: 32px; border-radius: 50%; background: #2f3437; color: #fff; font-size: 19px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .t b { display: block; font-size: 38px; font-weight: 600; line-height: 1.3; }
+  .t span { display: block; font-size: 27px; color: #6b7176; line-height: 1.45; margin-top: 2px; }
+  .blue { background: #e8eef6; } .sage { background: #e7efe9; } .sand { background: #f6efe2; } .rose { background: #f7e7e2; }
+  .tip { margin-top: 30px; display: flex; gap: 22px; align-items: center; background: #f6efe2; border-radius: 26px; padding: 22px 28px; }
+  .tip svg { width: 46px; height: 46px; flex: none; }
+  .tip p { font-size: 27px; line-height: 1.45; color: #5f5240; }
+  .tip b { color: #2f3437; font-weight: 600; }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 24px; color: #9aa0a4; }
+  .foot b { color: #5b7fae; font-weight: 600; }
+</style>
+</head>
+<body>
+  <span class="tag">อัปเดตระบบจองห้องประชุม</span>
+  <h1>ประชุมออนไลน์จบ<br><span>ได้สรุปส่งถึงอีเมล</span></h1>
+  <p class="sub">ไม่ต้องจดเอง ระบบบันทึกและสรุปให้อัตโนมัติ</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="ic blue"><svg viewBox="0 0 24 24" fill="none" stroke="#5b7fae" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 14l2.2 2.2L15.5 12"/></svg><span class="n">1</span></div>
+      <div class="t"><b>จองห้อง “ประชุมออนไลน์”</b><span>ใส่อีเมลตัวเอง + คนที่ร่วมประชุม</span></div>
+    </div>
+    <div class="step">
+      <div class="ic rose"><svg viewBox="0 0 24 24" fill="none" stroke="#c0705f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3"/><circle cx="7" cy="10.5" r="1.4" fill="#c0705f" stroke="none"/></svg><span class="n">2</span></div>
+      <div class="t"><b>เข้าประชุมตามปกติ</b><span>ระบบบันทึกวิดีโอให้เอง</span></div>
+    </div>
+    <div class="step">
+      <div class="ic sand"><svg viewBox="0 0 24 24" fill="none" stroke="#b08a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M7 13.5v-2M10.5 13.5v-4M14 13.5v-3M17.5 13.5v-5"/><path d="M12 16.5v3M8.5 19.5h7"/></svg><span class="n">3</span></div>
+      <div class="t"><b>จบประชุม ระบบสรุปให้</b><span>ได้สไลด์สรุป + กราฟ: หัวข้อ ข้อสรุป งานที่ต้องทำ</span></div>
+    </div>
+    <div class="step">
+      <div class="ic sage"><svg viewBox="0 0 24 24" fill="none" stroke="#5d7d6d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span class="n">4</span></div>
+      <div class="t"><b>ทุกคนได้อีเมล 1 ฉบับ</b><span>มีลิงก์สไลด์ เอกสาร และวิดีโอ (ราว 30–60 นาที)</span></div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#9a7a43" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>
+    <p><b>เรื่องลับ เช่น สัมภาษณ์งาน</b><br>ตอนจองติ๊ก “ไม่ต้องสรุปประชุมนี้ด้วย AI”</p>
+  </div>
+
+  <div class="foot"><span>ใช้ลิงก์ระบบเดิม · ถ้าเปิดค้างไว้ กด <b>รีเฟรช</b> 1 ครั้ง</span><span>30 พ.ย. 2569</span></div>
+</body>
+</html>
