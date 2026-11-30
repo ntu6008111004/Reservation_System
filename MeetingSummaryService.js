@@ -46,7 +46,7 @@ var MeetingSummaryService = (function () {
   var MAX_ATTEMPTS = 3;
   var MAX_TEXT_CHARS = 200000;
   var MAX_JSON_CELL = 45000;
-  var FINAL = { DONE: true, NO_SOURCE: true, FAILED: true };
+  var FINAL = { DONE: true, NO_SOURCE: true, FAILED: true, SKIPPED: true };
   var PARTS_SHEET = 'meeting_summary_parts';
   // When the last call that sent video to Gemini was made in this run (the per-minute token quota).
   var lastVideoCallAt = 0;
@@ -785,6 +785,31 @@ var MeetingSummaryService = (function () {
     }
   }
 
+  // Work started for a meeting that is now outside the summaries (it started before the feature
+  // went live): the unfinished upload is cancelled, Gemini's copy deleted, and it is marked SKIPPED.
+  function dropOutOfScope(done) {
+    var from = since().getTime();
+    var dropped = [];
+    Object.keys(done).forEach(function (bookingId) {
+      var row = done[bookingId];
+      if (!row || FINAL[row.status]) return;
+      var booking = DatabaseService.findByKey('bookings', 'id', bookingId);
+      if (booking && new Date(booking.startTime).getTime() >= from) return;
+      if (row.uploadUrl) {
+        Utils.safeRun('cancelUpload', function () {
+          return UrlFetchApp.fetch(row.uploadUrl, { method: 'post', headers: gemini({ 'X-Goog-Upload-Command': 'cancel' }), muteHttpExceptions: true }).getResponseCode();
+        });
+      }
+      if (row.geminiFile) Utils.safeRun('deleteGeminiFile', function () { return deleteGeminiFile(row.geminiFile); });
+      Utils.safeRun('clearSummaryParts', function () { return clearParts(bookingId); });
+      save(bookingId, Object.assign(resetUpload(), { status: 'SKIPPED', error: 'ประชุมก่อนเปิดใช้ระบบสรุป — ไม่สรุป และยกเลิกการส่งวิดีโอที่ค้างอยู่' }));
+      row.status = 'SKIPPED';
+      dropped.push(bookingId);
+    });
+    if (dropped.length) AuditLogService.log('SYSTEM', 'MEETING_SUMMARY_SKIPPED', 'booking', dropped.join(','), { reason: 'before meeting_summary_since', since: since().toISOString() });
+    return dropped;
+  }
+
   // From the 15-minute trigger (after the recordings are filed).
   function processPending() {
     if (!enabled()) return { skipped: true, reason: 'feature_disabled' };
@@ -792,6 +817,7 @@ var MeetingSummaryService = (function () {
     var started = Date.now();
     var now = new Date();
     var done = rows();
+    Utils.safeRun('dropOutOfScope', function () { return dropOutOfScope(done); });
     var pending = candidates(now, done);
     if (!pending.length) return { checked: 0, results: [] };
     return run(pending, done, now, started);
@@ -828,8 +854,27 @@ var MeetingSummaryService = (function () {
     return out;
   }
 
+  // The summary record of one meeting (for the "ready" email).
+  function recordFor(bookingId) {
+    var row = rows()[String(bookingId)] || null;
+    if (!row) return null;
+    var summary = null;
+    try {
+      summary = row.summaryJson ? JSON.parse(row.summaryJson) : null;
+    } catch (error) {
+      summary = null;
+    }
+    return { status: row.status || '', final: !!FINAL[row.status], slidesUrl: row.slidesUrl || '', docUrl: row.docUrl || '', notebookUrl: row.notebookUrl || '', summary: summary };
+  }
+
+  function ready() {
+    return enabled() && !!apiKey();
+  }
+
   return {
     SCHEMA: SCHEMA,
+    recordFor: recordFor,
+    ready: ready,
     DEFAULT_MODEL: DEFAULT_MODEL,
     since: since,
     DEFAULT_FALLBACK_MODEL: DEFAULT_FALLBACK_MODEL,

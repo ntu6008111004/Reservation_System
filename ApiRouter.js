@@ -136,6 +136,7 @@ function routeApi(action, data) {
         var minutes = Number(data.meetAutoEndMinutes);
         if (isNaN(minutes) || minutes < 1) minutes = 10;
         SettingsService.set('meet_auto_end_minutes', String(minutes));
+        if (data.meetingReadyEmailEnabled !== undefined) SettingsService.set('meeting_ready_email_enabled', data.meetingReadyEmailEnabled ? 'true' : 'false');
         if (data.meetingSummaryEnabled !== undefined) {
           if (data.meetingSummaryEnabled && !SettingsService.getBoolean('meeting_summary_enabled', false)) {
             SettingsService.set('meeting_summary_since', Utils.nowIso());

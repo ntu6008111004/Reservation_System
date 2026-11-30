@@ -178,6 +178,7 @@
   const meetCoHostsToggle = document.getElementById('meetCoHostsToggle');
   const meetRecordingsAdminOnlyToggle = document.getElementById('meetRecordingsAdminOnlyToggle');
   const meetingSummaryToggle = document.getElementById('meetingSummaryToggle');
+  const meetingReadyEmailToggle = document.getElementById('meetingReadyEmailToggle');
   const meetingSummaryHint = document.getElementById('meetingSummaryHint');
   const meetingSummaryKeyInput = document.getElementById('meetingSummaryKeyInput');
   const meetingSummaryKeySaveButton = document.getElementById('meetingSummaryKeySaveButton');
@@ -2088,6 +2089,7 @@
     meetCoHostsToggle.checked = !!settings.meetCoHostsEnabled;
     meetRecordingsAdminOnlyToggle.checked = !!settings.meetRecordingsAdminOnly;
     meetingSummaryToggle.checked = !!settings.meetingSummaryEnabled;
+    meetingReadyEmailToggle.checked = settings.meetingReadyEmailEnabled !== false;
     state.meetingSummaryEnabled = !!settings.meetingSummaryEnabled && !!settings.meetingSummaryReady;
     meetingSummaryHint.textContent = settings.meetingSummaryReady
       ? `พร้อมใช้ (โมเดล ${settings.meetingSummaryModel || 'ค่าเริ่มต้น'})`
@@ -2546,6 +2548,7 @@
         meetCoHostsEnabled: meetCoHostsToggle.checked,
         meetRecordingsAdminOnly: meetRecordingsAdminOnlyToggle.checked,
         meetingSummaryEnabled: meetingSummaryToggle.checked,
+        meetingReadyEmailEnabled: meetingReadyEmailToggle.checked,
         meetAutoEndEnabled: meetAutoEndToggle.checked,
         meetAutoEndMinutes: Number(meetAutoEndMinutesInput.value) || 10,
         maxMeetingAttendees: Number(maxMeetingAttendeesInput.value) || 24

@@ -70,6 +70,7 @@ function seedSettings() {
   SettingsService.setDefault('meet_auto_end_enabled', 'true');
   SettingsService.setDefault('meet_auto_end_minutes', '10');
   SettingsService.setDefault('meeting_summary_enabled', 'false');
+  SettingsService.setDefault('meeting_ready_email_enabled', 'true');
   SettingsService.setDefault('meeting_summary_model', MeetingSummaryService.DEFAULT_MODEL);
   SettingsService.setDefault('meeting_summary_fallback_model', MeetingSummaryService.DEFAULT_FALLBACK_MODEL);
 }

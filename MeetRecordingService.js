@@ -314,6 +314,7 @@ var MeetRecordingService = (function () {
     folderStatus: folderStatus,
     recordingName: recordingName,
     meetingFolderFor: meetingFolderFor,
+    bookingCoHosts: bookingCoHosts,
     syncPendingRecordings: syncPendingRecordings,
     status: status
   };
@@ -325,5 +326,7 @@ function syncMeetRecordings() {
   var recordings = MeetRecordingService.syncPendingRecordings();
   // Then the meeting summaries (off unless enabled); a failure there never stops the recordings.
   recordings.summaries = Utils.safeRun('meetingSummaries', MeetingSummaryService.processPending);
+  // One email per meeting, once the video (and the summary) are ready.
+  recordings.readyEmails = Utils.safeRun('meetingReadyEmails', MeetingReadyMailService.processPending);
   return recordings;
 }

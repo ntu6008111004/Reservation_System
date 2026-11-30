@@ -12,6 +12,7 @@ var DatabaseService = (function () {
     member_sessions: ['sessionId', 'memberId', 'tokenHash', 'createdAt', 'expiresAt', 'active'],
     system_meta: ['key', 'value', 'updatedAt'],
     contacts: ['email', 'name', 'addedBy', 'createdAt', 'updatedAt', 'lastUsedAt', 'useCount'],
+    meeting_notifications: ['bookingId', 'kind', 'sentAt', 'recipients', 'error'],
     meeting_summary_parts: ['key', 'bookingId', 'index', 'json', 'createdAt'],
     meeting_summaries: ['bookingId', 'status', 'attempts', 'model', 'videoFileId', 'videoSize', 'uploadUrl', 'uploadOffset', 'geminiFile', 'geminiFileUri', 'docId', 'docUrl', 'slidesId', 'slidesUrl', 'notebookUrl', 'notebookStatus', 'sourceKind', 'summaryJson', 'error', 'createdAt', 'updatedAt']
   };
