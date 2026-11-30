@@ -17,14 +17,19 @@
 - เทสต์ 100/100 ผ่าน: `node --test "tests/**/*.test.js"` (ต้อง `npm install` ก่อน)
 
 ## 3. กำลังทำค้าง
-- ไม่มีงานค้างในเครื่อง รอผู้ใช้ตรวจและอนุมัติ commit
+- commit `888d936` บน branch `v2.5.1-import` (ยังไม่ push GitHub / ยังไม่ merge dev)
+- push โค้ดขึ้นโปรเจกต์จริง `1nNH_gax…` แล้ว (safe_push, ยืนยันก่อนว่าบน Google = V2.5.1 ทุกไฟล์) + สร้าง **version 17**
+- เว็บจริง (deployment `AKfycbzKZ…`) ยังใช้ **version 16** — รอผู้ใช้ทำ 4 ขั้นด้านล่าง
+- ทริกเกอร์ (Auto-end, จัดไฟล์บันทึก) ใช้โค้ดใหม่แล้ว (ทริกเกอร์รัน HEAD) ฟีเจอร์สรุปยังปิดอยู่
 
-## 4. ขั้นต่อไป
-1. ผู้ใช้ตรวจ → commit บน branch `v2.5.1-import` → merge เข้า `dev`
-2. เจ้าของระบบ: `clasp push` + deploy ด้วยบัญชีระบบ info@dentcos.com
-3. ตั้งค่าฟีเจอร์สรุปตาม `MEETING_SUMMARY_SETUP.md` (GEMINI_API_KEY, เปิด Slides/Drive API, เปิด toggle ในหน้าแอดมิน)
-4. ทดสอบกับประชุมจริง 1 ครั้ง (ยังไม่เคยรันกับ Google จริง — ทดสอบแค่กับ mock)
-5. `tools/qa-check.js` ในเครื่องเป็นเวอร์ชันเก่า (ไม่มากับ zip) ไม่ผ่านกับ Index.html ของ V2.5.1 ตั้งแต่ก่อนแก้ — ขอเวอร์ชันใหม่จากผู้ส่ง zip
+## 4. ขั้นต่อไป (ผู้ใช้ทำ — ผมทำแทนไม่ได้: กรอก API key / deploy ในนาม info@dentcos.com)
+1. เปิด Slides API: https://console.cloud.google.com/apis/library/slides.googleapis.com?project=reservation-system-511004
+2. Deploy version 17 (ล็อกอิน info@dentcos.com): Apps Script → Deploy → Manage deployments → ✏️ → Version 17 → Deploy (URL เดิม)
+   ย้อนกลับ: เลือก Version 16
+3. สร้าง key ที่ https://aistudio.google.com/apikey → "สร้างในโปรเจกต์ใหม่" (ให้เป็น free tier)
+4. เว็บจองห้อง → แท็บผู้ดูแล → ตั้งค่าฟีเจอร์ → วาง key → "ตรวจและบันทึกคีย์" → ติ๊ก "สรุปประชุมอัตโนมัติจากวิดีโอ" → บันทึก
+5. ตรวจหลัง deploy: POST {"action":"health"} → ต้องได้ runningAs info@dentcos.com; POST {"action":"adminMeetingSummaryStatus"} → ต้องได้ "Admin session token is required" (v16 จะได้ Unknown API action)
+6. `tools/qa-check.js` ในเครื่องเป็นเวอร์ชันเก่า (ไม่มากับ zip)
 
 ## 5. กฎ/ความชอบของลูกค้า
 - คุยภาษาไทยเสมอ
