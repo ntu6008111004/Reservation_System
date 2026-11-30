@@ -57,6 +57,16 @@ var MeetingSummaryService = (function () {
     return SettingsService.getBoolean('meeting_summary_enabled', false);
   }
 
+  // Owner's choice (30 Nov 2026): only meetings that start after the feature went live are
+  // summarised; earlier meetings (job interviews among them) are never sent to Gemini.
+  // Turning the feature on again later moves this date to that moment (ApiRouter).
+  var DEFAULT_SINCE = '2026-11-30T04:40:00.000Z';
+
+  function since() {
+    var value = new Date(SettingsService.get('meeting_summary_since', DEFAULT_SINCE) || DEFAULT_SINCE);
+    return isNaN(value.getTime()) ? new Date(DEFAULT_SINCE) : value;
+  }
+
   function apiKey() {
     return String(PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || '').trim();
   }
@@ -113,7 +123,7 @@ var MeetingSummaryService = (function () {
   }
 
   function status() {
-    return { enabled: enabled(), apiKeySet: !!apiKey(), model: model(), fallbackModel: fallbackModel(), notebookLm: NotebookLmService.status() };
+    return { enabled: enabled(), since: since().toISOString(), apiKeySet: !!apiKey(), model: model(), fallbackModel: fallbackModel(), notebookLm: NotebookLmService.status() };
   }
 
   // ----- helpers -----
@@ -743,11 +753,13 @@ var MeetingSummaryService = (function () {
   }
 
   function candidates(now, done) {
+    var from = since().getTime();
     return DatabaseService.listObjects('bookings').filter(function (booking) {
       var end = new Date(booking.endTime).getTime();
       var record = done[String(booking.id)];
       return booking.status === 'CONFIRMED' && booking.meetingType === 'ONLINE' && SystemAccountService.organizes(booking) &&
         (booking.meetSpaceName || booking.meetCode) &&
+        new Date(booking.startTime).getTime() >= from &&
         end + WAIT_AFTER_END_MS <= now.getTime() && end + LOOKBACK_MS >= now.getTime() &&
         !(record && FINAL[record.status]);
     }).sort(function (a, b) { return new Date(a.endTime) - new Date(b.endTime); });
@@ -819,6 +831,7 @@ var MeetingSummaryService = (function () {
   return {
     SCHEMA: SCHEMA,
     DEFAULT_MODEL: DEFAULT_MODEL,
+    since: since,
     DEFAULT_FALLBACK_MODEL: DEFAULT_FALLBACK_MODEL,
     SEGMENT_SECONDS: SEGMENT_SECONDS,
     CHUNK_BYTES: CHUNK_BYTES,

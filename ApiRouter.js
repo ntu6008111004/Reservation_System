@@ -136,7 +136,12 @@ function routeApi(action, data) {
         var minutes = Number(data.meetAutoEndMinutes);
         if (isNaN(minutes) || minutes < 1) minutes = 10;
         SettingsService.set('meet_auto_end_minutes', String(minutes));
-        if (data.meetingSummaryEnabled !== undefined) SettingsService.set('meeting_summary_enabled', data.meetingSummaryEnabled ? 'true' : 'false');
+        if (data.meetingSummaryEnabled !== undefined) {
+          if (data.meetingSummaryEnabled && !SettingsService.getBoolean('meeting_summary_enabled', false)) {
+            SettingsService.set('meeting_summary_since', Utils.nowIso());
+          }
+          SettingsService.set('meeting_summary_enabled', data.meetingSummaryEnabled ? 'true' : 'false');
+        }
         if (data.maxMeetingAttendees !== undefined) {
           SettingsService.set('max_meeting_attendees', String(SettingsService.normalizeMaxMeetingAttendees(data.maxMeetingAttendees)));
         }

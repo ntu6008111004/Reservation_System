@@ -128,6 +128,7 @@ function pastMeeting(endedMinutesAgo, overrides) {
 
 function enable() {
   globalThis.SettingsService.set('meeting_summary_enabled', 'true');
+  globalThis.SettingsService.set('meeting_summary_since', new Date(Date.now() - 30 * 86400000).toISOString());
   g.mock.state.scriptProperties.GEMINI_API_KEY = 'test-gemini-key';
 }
 
@@ -428,4 +429,33 @@ test('the admin pastes the key: checked with Google, models picked from what the
   const removed = globalThis.routeApi('adminSetGeminiKey', { sessionToken, apiKey: '' });
   assert.equal(removed.data.removed, true);
   assert.equal(g.mock.state.scriptProperties.GEMINI_API_KEY, undefined);
+});
+
+test('meetings that started before the feature went live are never summarised', () => {
+  g.fresh();
+  const fake = fakeGoogle({ processingPolls: 0 });
+  const old = pastMeeting(30);
+  enable();
+  // the feature went live after this meeting started
+  globalThis.SettingsService.set('meeting_summary_since', new Date(Date.now() - 20 * 60000).toISOString());
+  const result = globalThis.MeetingSummaryService.processPending();
+  assert.equal(result.checked, 0);
+  assert.equal(fake.generateCalls, 0);
+  assert.equal(fake.chunks.length, 0, 'nothing uploaded');
+  assert.equal(g.rows('meeting_summaries').length, 0);
+  assert.ok(old.id);
+});
+
+test('turning the feature on from the admin page starts the summaries from that moment', () => {
+  g.fresh();
+  const sessionToken = g.loginAdmin();
+  globalThis.SettingsService.set('meeting_summary_enabled', 'false');
+  const before = Date.now();
+  globalThis.routeApi('adminUpdateFeatureSettings', { sessionToken, meetingSummaryEnabled: true, meetAutoEndMinutes: 10 });
+  const since = new Date(globalThis.SettingsService.get('meeting_summary_since')).getTime();
+  assert.ok(since >= before - 1000);
+  // saving again while it is on keeps the date
+  globalThis.SettingsService.set('meeting_summary_since', '2026-01-01T00:00:00.000Z');
+  globalThis.routeApi('adminUpdateFeatureSettings', { sessionToken, meetingSummaryEnabled: true, meetAutoEndMinutes: 10 });
+  assert.equal(globalThis.SettingsService.get('meeting_summary_since'), '2026-01-01T00:00:00.000Z');
 });

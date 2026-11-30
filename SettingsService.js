@@ -18,6 +18,7 @@ var SettingsService = (function () {
     meet_auto_end_minutes: 'Minutes to wait before auto ending an online meeting when 1 participant remains.',
     meeting_summary_enabled: 'After an online meeting, send its recording (Thai speech) to the Gemini API and put a summary deck (Google Slides, landscape, with charts) and a summary Doc in the meeting folder. Needs Script Property GEMINI_API_KEY.',
     meeting_summary_model: 'Gemini model used for meeting summaries.',
+    meeting_summary_since: 'Only meetings starting at or after this time are summarised (set when the feature is turned on).',
     meeting_summary_fallback_model: 'Gemini model tried when the main model\'s (free) quota is used up; empty = wait for the quota.'
   };
 
