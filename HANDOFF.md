@@ -8,13 +8,13 @@
 
 ## 2. ทำเสร็จแล้ว (ใช้งานจริงแล้ว)
 - โค้ด: branch `v2.5.1-import` (ยังไม่ push GitHub / ยังไม่ merge `dev`)
-- โปรเจกต์จริง `1nNH_gax…` deployment `AKfycbzKZ…` = **version 21 (V2.7.0)** รันในนาม info@dentcos.com ✅
+- โปรเจกต์จริง `1nNH_gax…` deployment `AKfycbzKZ…` = **version 22 (V2.8.0)** รันในนาม info@dentcos.com ✅ (มีช่อง "ไม่ต้องสรุปประชุมนี้ด้วย AI" ในฟอร์มจอง, คอลัมน์ bookings.summaryOptOut)
 - Cloud project `reservation-system-511004`: เปิด Slides API แล้ว; info@dentcos.com เปิด 2SV แล้ว
 - Gemini key (AI Studio ของ info, "Default Gemini Project" ไม่มี billing) ใส่ผ่านหน้าแอดมินแล้ว: รุ่นหลัก gemini-3.6-flash, สำรอง gemini-3.5-flash-lite
 - สิทธิ์ส่งอีเมล (script.send_mail) — info กด Allow แล้ว 11:54 น.; ทริกเกอร์ทุกตัวรันเสร็จสมบูรณ์หลังจากนั้น
 - settings: meeting_summary_enabled=TRUE, meeting_summary_since=2026-11-30T04:40:00Z (ค่าเริ่มต้นในโค้ด), meeting_ready_email_enabled=true
 - วิดีโอสัมภาษณ์ (booking 459a6498…) ที่รอบ 11:44 ส่งไปบางส่วนก่อนมีตัวกรอง → ยกเลิกการอัปโหลดแล้ว สถานะ SKIPPED (11:59 น.)
-- เทสต์ 111/111 (`npm install` แล้ว `node --test "tests/**/*.test.js"`)
+- เทสต์ 114/114 (`npm install` แล้ว `node --test "tests/**/*.test.js"`)
 
 ## 3. กำลังทำค้าง
 - ไม่มี — รอประชุมออนไลน์จริงครั้งแรกหลังเปิดใช้ เพื่อดูผลสรุป + อีเมลจริง
@@ -22,7 +22,7 @@
 ## 4. ขั้นต่อไป
 1. หลังประชุมออนไลน์ครั้งถัดไปจบ ~15–60 นาที: ตรวจชีต `meeting_summaries` (status DONE, slidesUrl, docUrl) และ `meeting_notifications` (kind FULL)
 2. ถ้าสถานะ QUOTA บ่อย → ดูโควต้าที่ AI Studio → Usage
-3. ข้อเสนอที่ยังไม่ได้ทำ: ช่อง "ไม่ต้องสรุปประชุมนี้" ตอนจอง (เช่นสัมภาษณ์งาน) เพราะ free tier Google อาจนำข้อมูลไปใช้
+3. (ทำแล้ว) ช่อง "ไม่ต้องสรุปประชุมนี้ด้วย AI" — ประชุมที่ติ๊กไม่ถูกส่งให้ Gemini แต่ยังได้อีเมลลิงก์วิดีโอ
 4. merge `v2.5.1-import` → `dev` และ push GitHub เมื่อผู้ใช้อนุญาต
 5. `tools/qa-check.js` ในเครื่องเป็นเวอร์ชันเก่า (ไม่มากับ zip)
 
