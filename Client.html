@@ -14,8 +14,10 @@
     attendeeModalMode: 'admin',
     member: null,
     memberToken: '',
-    registerPhone: '',
-    myBookings: []
+    setPasswordEmail: '',
+    adminAccounts: [],
+    myBookings: [],
+    contacts: []
   };
 
   const statusEl = document.getElementById('status');
@@ -25,6 +27,9 @@
   const attendeeAddButton = document.getElementById('attendeeAddButton');
   const attendeeError = document.getElementById('attendeeError');
   const attendeeList = document.getElementById('attendeeList');
+  const attendeeRecent = document.getElementById('attendeeRecent');
+  const contactOptions = document.getElementById('contactOptions');
+  const requesterEmailNote = document.getElementById('requesterEmailNote');
   const attendeeCounter = document.getElementById('attendeeCounter');
   const attendeeModal = document.getElementById('attendeeModal');
   const attendeeModalMeta = document.getElementById('attendeeModalMeta');
@@ -33,6 +38,7 @@
   const attendeeModalAddButton = document.getElementById('attendeeModalAddButton');
   const attendeeModalError = document.getElementById('attendeeModalError');
   const attendeeModalList = document.getElementById('attendeeModalList');
+  const attendeeModalRecent = document.getElementById('attendeeModalRecent');
   const attendeeModalCounter = document.getElementById('attendeeModalCounter');
   const attendeeModalSave = document.getElementById('attendeeModalSave');
   const attendeeModalCancel = document.getElementById('attendeeModalCancel');
@@ -40,22 +46,29 @@
   const maxMeetingAttendeesInput = document.getElementById('maxMeetingAttendeesInput');
   const memberBar = document.getElementById('memberBar');
   const memberBarName = document.getElementById('memberBarName');
-  const memberBarPhone = document.getElementById('memberBarPhone');
+  const memberBarEmail = document.getElementById('memberBarEmail');
   const memberLogoutButton = document.getElementById('memberLogoutButton');
+  const memberChangePasswordButton = document.getElementById('memberChangePasswordButton');
+  const memberPasswordPanel = document.getElementById('memberPasswordPanel');
+  const memberPasswordForm = document.getElementById('memberPasswordForm');
+  const memberCurrentPassword = document.getElementById('memberCurrentPassword');
+  const memberNewPasswordInput = document.getElementById('memberNewPasswordInput');
+  const memberNewPasswordConfirm = document.getElementById('memberNewPasswordConfirm');
+  const memberPasswordCancelButton = document.getElementById('memberPasswordCancelButton');
+  const memberPasswordSaveButton = document.getElementById('memberPasswordSaveButton');
   const memberGate = document.getElementById('memberGate');
   const memberLoginStep = document.getElementById('memberLoginStep');
-  const memberPhoneInput = document.getElementById('memberPhoneInput');
+  const memberEmailInput = document.getElementById('memberEmailInput');
+  const memberPasswordInput = document.getElementById('memberPasswordInput');
   const memberLoginButton = document.getElementById('memberLoginButton');
   const memberRememberToggle = document.getElementById('memberRememberToggle');
-  const memberRegisterStep = document.getElementById('memberRegisterStep');
-  const memberRegisterPhone = document.getElementById('memberRegisterPhone');
-  const memberFullName = document.getElementById('memberFullName');
-  const memberNickName = document.getElementById('memberNickName');
-  const memberDepartment = document.getElementById('memberDepartment');
-  const memberDepartmentOptions = document.getElementById('memberDepartmentOptions');
-  const memberEmail = document.getElementById('memberEmail');
-  const memberChangePhoneButton = document.getElementById('memberChangePhoneButton');
-  const memberRegisterButton = document.getElementById('memberRegisterButton');
+  const memberSetPasswordStep = document.getElementById('memberSetPasswordStep');
+  const memberSetPasswordName = document.getElementById('memberSetPasswordName');
+  const memberSetPasswordEmail = document.getElementById('memberSetPasswordEmail');
+  const memberFirstPassword = document.getElementById('memberFirstPassword');
+  const memberFirstPasswordConfirm = document.getElementById('memberFirstPasswordConfirm');
+  const memberBackToLoginButton = document.getElementById('memberBackToLoginButton');
+  const memberSetPasswordButton = document.getElementById('memberSetPasswordButton');
   const myBookingsPanel = document.getElementById('myBookingsPanel');
   const myBookingsRefreshButton = document.getElementById('myBookingsRefreshButton');
   const myUpcomingList = document.getElementById('myUpcomingList');
@@ -130,6 +143,31 @@
   const adminBookingsButton = document.getElementById('adminBookingsButton');
   const adminBookingTableBody = document.getElementById('adminBookingTableBody');
   const adminRoomsButton = document.getElementById('adminRoomsButton');
+  const adminAccountsButton = document.getElementById('adminAccountsButton');
+  const adminContactsButton = document.getElementById('adminContactsButton');
+  const adminContactsTableBody = document.getElementById('adminContactsTableBody');
+  const adminAccountsTableBody = document.getElementById('adminAccountsTableBody');
+  const adminAccountsState = document.getElementById('adminAccountsState');
+  const accountForm = document.getElementById('accountForm');
+  const accountFormTitle = document.getElementById('accountFormTitle');
+  const accountIdInput = document.getElementById('accountIdInput');
+  const accountEmailInput = document.getElementById('accountEmailInput');
+  const accountFullNameInput = document.getElementById('accountFullNameInput');
+  const accountNickNameInput = document.getElementById('accountNickNameInput');
+  const accountPositionInput = document.getElementById('accountPositionInput');
+  const accountPhoneInput = document.getElementById('accountPhoneInput');
+  const accountRoleSelect = document.getElementById('accountRoleSelect');
+  const accountActiveToggle = document.getElementById('accountActiveToggle');
+  const accountFormResetButton = document.getElementById('accountFormResetButton');
+  const accountSaveButton = document.getElementById('accountSaveButton');
+  const accountPasswordField = document.getElementById('accountPasswordField');
+  const accountPasswordInput = document.getElementById('accountPasswordInput');
+  const accountPasswordSaveButton = document.getElementById('accountPasswordSaveButton');
+  const accountPasswordClearButton = document.getElementById('accountPasswordClearButton');
+  const masterKeyInput = document.getElementById('masterKeyInput');
+  const masterKeySaveButton = document.getElementById('masterKeySaveButton');
+  const adminKeyInput = document.getElementById('adminKeyInput');
+  const adminKeySaveButton = document.getElementById('adminKeySaveButton');
   const adminRoomsGrid = document.getElementById('adminRoomsGrid');
   const adminAuditButton = document.getElementById('adminAuditButton');
   const adminAuditTableBody = document.getElementById('adminAuditTableBody');
@@ -139,6 +177,10 @@
   const meetAutoRecordingToggle = document.getElementById('meetAutoRecordingToggle');
   const meetCoHostsToggle = document.getElementById('meetCoHostsToggle');
   const meetRecordingsAdminOnlyToggle = document.getElementById('meetRecordingsAdminOnlyToggle');
+  const meetingSummaryToggle = document.getElementById('meetingSummaryToggle');
+  const meetingSummaryHint = document.getElementById('meetingSummaryHint');
+  const meetingSummaryKeyInput = document.getElementById('meetingSummaryKeyInput');
+  const meetingSummaryKeySaveButton = document.getElementById('meetingSummaryKeySaveButton');
   const recordingsFolderInput = document.getElementById('recordingsFolderInput');
   const recordingsFolderSaveButton = document.getElementById('recordingsFolderSaveButton');
   const recordingsFolderState = document.getElementById('recordingsFolderState');
@@ -167,6 +209,34 @@
   const adminActiveRooms = document.getElementById('adminActiveRooms');
   const adminRecentBookings = document.getElementById('adminRecentBookings');
   const adminDepartmentSummary = document.getElementById('adminDepartmentSummary');
+
+  function newRequestId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  }
+
+  // A sign-in that the server no longer accepts (as opposed to a network or quota hiccup).
+  const AUTH_ERROR_PATTERN = /Admin session expired|Admin session token is required|เข้าสู่ระบบด้วยอีเมลและรหัสผ่านอีกครั้ง|กรุณาเข้าสู่ระบบ/;
+
+  function isAuthError(error) {
+    return !!error && AUTH_ERROR_PATTERN.test(String(error.message || ''));
+  }
+
+  // Links to the meeting summary (Slides deck, Doc, NotebookLM); only Google https links are shown.
+  function summaryLinks(booking) {
+    const google = (url) => /^https:\/\/(docs\.google\.com|notebooklm\.(cloud\.)?google\.com)\//.test(String(url || ''));
+    const links = [];
+    if (google(booking.summarySlidesUrl)) links.push(`<a href="${safeUrl(booking.summarySlidesUrl)}" target="_blank" rel="noopener">สไลด์สรุปประชุม (มีกราฟ)</a>`);
+    if (google(booking.summaryDocUrl)) links.push(`<a href="${safeUrl(booking.summaryDocUrl)}" target="_blank" rel="noopener">เอกสารสรุปประชุม</a>`);
+    if (google(booking.summaryNotebookUrl)) links.push(`<a href="${safeUrl(booking.summaryNotebookUrl)}" target="_blank" rel="noopener">ถาม NotebookLM เรื่องประชุมนี้</a>`);
+    return links;
+  }
+
+  const SUMMARY_STATUS_LABELS = {
+    WAITING: 'รอไฟล์วิดีโอ', UPLOADING: 'กำลังส่งวิดีโอให้ Gemini', PROCESSING: 'Gemini กำลังดูวิดีโอ',
+    SUMMARIZING: 'กำลังสรุปทีละช่วง', QUOTA: 'รอโควต้าฟรีของ Gemini',
+    ERROR: 'สรุปไม่สำเร็จ จะลองใหม่', FAILED: 'สรุปไม่สำเร็จ', NO_SOURCE: 'ไม่มีวิดีโอให้สรุป'
+  };
 
   function callApi(action, data) {
     return new Promise((resolve, reject) => {
@@ -261,18 +331,50 @@
     return Array.isArray(value) ? value.slice() : splitEmails(value);
   }
 
+  // Saved contacts (people invited before), shared by every booking account.
+  function contactFor(email) {
+    return state.contacts.find((contact) => contact.email === email) || null;
+  }
+
+  const RECENT_CONTACTS = 8;
+
   function createAttendeeEditor(options) {
     let emails = [];
+    // Names typed for emails that are not saved contacts yet ({ email: name }).
+    let names = {};
 
     function showError(message) {
       options.error.textContent = message || '';
       options.error.hidden = !message;
     }
 
+    function chip(email) {
+      const contact = contactFor(email);
+      const known = contact && contact.name;
+      const label = known
+        ? `<span><strong>${escapeHtml(contact.name)}</strong> <small>${escapeHtml(email)}</small></span>`
+        : `<span>${escapeHtml(email)}</span><input type="text" class="attendee-name" data-email="${escapeHtml(email)}" value="${escapeHtml(names[email] || '')}" maxlength="80" placeholder="ชื่อ (ไม่บังคับ)" aria-label="ชื่อของ ${escapeHtml(email)}">`;
+      return `<li class="attendee-chip">${label}<button type="button" class="attendee-remove" data-email="${escapeHtml(email)}" aria-label="ลบ ${escapeHtml(email)}" title="ลบ">×</button></li>`;
+    }
+
+    // Quick picks: the most recently invited people who are not on this meeting yet.
+    function renderRecent() {
+      if (!options.recent) return;
+      const alreadyInvited = (options.getAlreadyInvited ? options.getAlreadyInvited() : []).map((email) => String(email || '').trim().toLowerCase());
+      const picks = state.contacts
+        .filter((contact) => !emails.includes(contact.email) && !alreadyInvited.includes(contact.email))
+        .slice(0, RECENT_CONTACTS);
+      options.recent.hidden = !picks.length;
+      options.recent.innerHTML = picks.length
+        ? '<span class="contact-recent-label">เลือกจากคนที่เคยเชิญ:</span>' + picks.map((contact) => `
+          <button type="button" class="contact-pick" data-email="${escapeHtml(contact.email)}" title="${escapeHtml(contact.email)}">+ ${escapeHtml(contact.name || contact.email)}</button>
+        `).join('')
+        : '';
+    }
+
     function render() {
-      options.list.innerHTML = emails.map((email) => `
-        <li class="attendee-chip"><span>${escapeHtml(email)}</span><button type="button" class="attendee-remove" data-email="${escapeHtml(email)}" aria-label="ลบ ${escapeHtml(email)}" title="ลบ">×</button></li>
-      `).join('');
+      options.list.innerHTML = emails.map(chip).join('');
+      renderRecent();
       const max = options.getMax();
       options.counter.textContent = emails.length
         ? `ผู้ร่วมจัด ${emails.length} / ${max} อีเมล`
@@ -280,13 +382,13 @@
       options.counter.classList.toggle('is-full', emails.length >= max);
     }
 
-    function add(text) {
+    function add(text, ignoreLimit) {
       const result = { added: [], invalid: [], duplicates: [], overLimit: [] };
       const alreadyInvited = (options.getAlreadyInvited ? options.getAlreadyInvited() : []).map((email) => String(email || '').trim().toLowerCase());
       splitEmails(text).forEach((email) => {
         if (email.length > 254 || !EMAIL_PATTERN.test(email)) result.invalid.push(email);
         else if (emails.includes(email) || alreadyInvited.includes(email) || result.added.includes(email)) result.duplicates.push(email);
-        else if (emails.length >= options.getMax()) result.overLimit.push(email);
+        else if (!ignoreLimit && emails.length >= options.getMax()) result.overLimit.push(email);
         else {
           emails.push(email);
           result.added.push(email);
@@ -315,9 +417,16 @@
 
     function set(list) {
       emails = [];
+      names = {};
       showError('');
       options.input.value = '';
-      add(parseAttendees(list).join(' '));
+      // The saved list is loaded in full even if the limit was lowered since: dropping names here
+      // would remove those people from the meeting when the form is saved.
+      const result = add(parseAttendees(list).join(' '), true);
+      const messages = [];
+      if (emails.length > options.getMax()) messages.push(`รายชื่อเดิมมี ${emails.length} อีเมล เกินขีดจำกัดปัจจุบัน ${options.getMax()} อีเมล กรุณาลบออกก่อนบันทึก`);
+      if (result.invalid.length) messages.push(`อีเมลเดิมไม่ถูกต้อง: ${result.invalid.join(', ')}`);
+      showError(messages.join('\n'));
     }
 
     options.addButton.addEventListener('click', () => {
@@ -347,15 +456,35 @@
       const button = event.target.closest('.attendee-remove');
       if (!button) return;
       emails = emails.filter((email) => email !== button.dataset.email);
+      delete names[button.dataset.email];
       showError('');
       render();
     });
+    // Typing a name does not re-render, so the cursor stays in the box.
+    options.list.addEventListener('input', (event) => {
+      const input = event.target.closest('.attendee-name');
+      if (input) names[input.dataset.email] = input.value;
+    });
+    if (options.recent) {
+      options.recent.addEventListener('click', (event) => {
+        const pick = event.target.closest('.contact-pick');
+        if (pick) addFromInput(pick.dataset.email);
+      });
+    }
 
     render();
     return {
       addFromInput,
       set,
       get: () => emails.slice(),
+      getNames: () => {
+        const typed = {};
+        emails.forEach((email) => {
+          const name = String(names[email] || '').trim();
+          if (name) typed[email] = name;
+        });
+        return typed;
+      },
       clear: () => set([]),
       render
     };
@@ -367,6 +496,7 @@
     error: attendeeError,
     list: attendeeList,
     counter: attendeeCounter,
+    recent: attendeeRecent,
     getMax: () => state.maxAttendees,
     getAlreadyInvited: () => [form.elements.requesterEmail.value]
   });
@@ -377,9 +507,62 @@
     error: attendeeModalError,
     list: attendeeModalList,
     counter: attendeeModalCounter,
+    recent: attendeeModalRecent,
     getMax: () => state.maxAttendees,
     getAlreadyInvited: () => [state.attendeeModalBooking ? state.attendeeModalBooking.requesterEmail : '']
   });
+
+  function renderContacts() {
+    contactOptions.innerHTML = state.contacts.map((contact) => `<option value="${escapeHtml(contact.email)}">${escapeHtml(contact.name || contact.email)}</option>`).join('');
+    bookingAttendees.render();
+    modalAttendees.render();
+  }
+
+  // Shared list of people invited before; needs a signed-in booking account or admin.
+  async function loadContacts() {
+    const identity = state.memberToken ? { memberToken: state.memberToken } : (state.adminSessionToken ? { sessionToken: state.adminSessionToken } : null);
+    if (!identity) {
+      state.contacts = [];
+      renderContacts();
+      return;
+    }
+    try {
+      state.contacts = await callApi('contacts', identity) || [];
+    } catch (error) {
+      state.contacts = [];
+    }
+    renderContacts();
+  }
+
+  function renderAdminContacts() {
+    const saved = state.contacts.filter((contact) => contact.useCount > 0);
+    adminContactsTableBody.innerHTML = saved.length ? saved.map((contact) => `
+      <tr>
+        <td>${escapeHtml(contact.name || '-')}${contact.account ? ' <small class="muted">(บัญชีจองห้อง)</small>' : ''}</td>
+        <td>${escapeHtml(contact.email)}</td>
+        <td>${contact.lastUsedAt ? formatDateTime(contact.lastUsedAt) : '-'}</td>
+        <td>${contact.useCount}</td>
+        <td><div class="table-actions">
+          <button type="button" class="secondary" data-contact-action="rename" data-email="${escapeHtml(contact.email)}">แก้ชื่อ</button>
+          <button type="button" class="danger-button" data-contact-action="remove" data-email="${escapeHtml(contact.email)}">ลบ</button>
+        </div></td>
+      </tr>
+    `).join('') : '<tr><td colspan="5">ยังไม่มีรายชื่อ (จะเริ่มเก็บเมื่อมีการจองประชุมออนไลน์)</td></tr>';
+  }
+
+  async function loadAdminContacts() {
+    if (!state.adminSessionToken) return;
+    adminContactsButton.disabled = true;
+    try {
+      state.contacts = await callApi('contacts', state.memberToken ? { memberToken: state.memberToken } : { sessionToken: state.adminSessionToken }) || [];
+      renderContacts();
+      renderAdminContacts();
+    } catch (error) {
+      adminContactsTableBody.innerHTML = `<tr><td colspan="5">โหลดรายชื่อไม่สำเร็จ: ${escapeHtml(error.message)}</td></tr>`;
+    } finally {
+      adminContactsButton.disabled = !state.adminSessionToken;
+    }
+  }
 
   function pad2(value) {
     return String(value).padStart(2, '0');
@@ -558,11 +741,14 @@
     syncAllDateDisplays();
   }
 
+  const PAST_GRACE_MINUTES = 15;
+
   function buildBookingPayload() {
     const data = Object.fromEntries(new FormData(form).entries());
     const missing = [];
     if (!data.meetingType) missing.push('รูปแบบประชุม');
     if (!data.roomId) missing.push('ห้องประชุม / ทรัพยากร');
+    if (!data.priority) missing.push('ระดับความสำคัญ');
     if (!data.title) missing.push('หัวข้อประชุม');
     if (!data.requesterName) missing.push('ชื่อผู้จอง');
     if (!data.department) missing.push('ฝ่าย');
@@ -577,16 +763,24 @@
     if (data.meetingType === 'OFFSITE' && data.gpsUrl && !/^https?:\/\/[^\s"'<>]+$/i.test(data.gpsUrl.trim())) {
       throw new Error('ลิงก์ GPS ต้องขึ้นต้นด้วย http:// หรือ https:// และห้ามมีช่องว่างหรือเครื่องหมายคำพูด');
     }
+    if (data.meetingType === 'ONLINE' && !String(data.requesterEmail || '').trim()) {
+      throw new Error('ประชุมออนไลน์ต้องใส่อีเมลผู้สร้างประชุม เพื่อแชร์โฟลเดอร์วิดีโอและไฟล์ของการประชุมให้');
+    }
     if (data.meetingType === 'ONLINE') {
       const pending = bookingAttendees.addFromInput();
       if (pending.invalid.length || pending.overLimit.length) {
         throw new Error(`กรุณาตรวจอีเมลผู้ร่วมจัด: ${pending.invalid.concat(pending.overLimit).join(', ')}`);
       }
-      if (!bookingAttendees.get().length) throw new Error('กรุณาใส่อีเมลอย่างน้อย 1 คน (ใส่อีเมลตัวเองก็ได้) เพื่อให้มีคนเปิดห้องและอัดวิดีโอการประชุมได้');
+      if (!bookingAttendees.get().length) throw new Error('กรุณาใส่อีเมลอย่างน้อย 1 คน (ใส่อีเมลตัวเองก็ได้) เพื่อให้มีคนเปิดห้องและบันทึกวิดีโอการประชุมอัตโนมัติได้');
       data.attendeeEmails = bookingAttendees.get();
+      data.attendeeNames = bookingAttendees.getNames();
     }
     const start = parseThaiDateTime(data.startDate, data.startClock, 'เวลาเริ่ม');
     const end = parseThaiDateTime(data.endDate, data.endClock, 'เวลาสิ้นสุด');
+    // No booking in the past (the server checks the same rule): up to 15 minutes after the start is fine.
+    if (start.getTime() < Date.now() - PAST_GRACE_MINUTES * 60000) {
+      throw new Error(`จองย้อนหลังไม่ได้ เวลาเริ่มต้องไม่ย้อนหลังเกิน ${PAST_GRACE_MINUTES} นาที กรุณาเลือกเวลาใหม่`);
+    }
     data.startTime = start.toISOString();
     data.endTime = end.toISOString();
     delete data.startDate;
@@ -611,6 +805,18 @@
     return state.rooms.filter((room) => String(room.type).toUpperCase() === 'ONSITE');
   }
 
+  const PRIORITY_LABELS = {
+    URGENT: 'ด่วนมาก',
+    HIGH: 'สำคัญมาก',
+    NORMAL: 'ปกติ',
+    LOW: 'ไม่รีบ'
+  };
+
+  function priorityBadge(priority) {
+    const key = String(priority || '').toUpperCase();
+    return PRIORITY_LABELS[key] ? `<span class="badge priority-${key.toLowerCase()}">${PRIORITY_LABELS[key]}</span>` : '';
+  }
+
   function meetingTypeLabel(type) {
     if (type === 'ONLINE') return 'Online';
     if (type === 'OFFSITE') return 'นอกสถานที่';
@@ -622,6 +828,8 @@
     const availableRooms = getRoomOptionsForMeetingType(meetingType);
     gpsField.hidden = meetingType !== 'OFFSITE';
     attendeeField.hidden = meetingType !== 'ONLINE';
+    requesterEmailNote.hidden = meetingType !== 'ONLINE';
+    form.elements.requesterEmail.required = meetingType === 'ONLINE';
 
     if (!availableRooms.length) {
       roomSelect.innerHTML = '<option value="">ไม่มีทรัพยากรสำหรับรูปแบบนี้</option>';
@@ -652,7 +860,7 @@
       <article class="booking-item">
         <div class="booking-top">
           <span class="booking-title">${escapeHtml(booking.title)}</span>
-          <span class="badge ${String(booking.meetingType || 'ONSITE').toLowerCase()}">${escapeHtml(meetingTypeLabel(booking.meetingType))}</span>
+          <span>${priorityBadge(booking.priority)} <span class="badge ${escapeHtml(String(booking.meetingType || 'ONSITE').toLowerCase())}">${escapeHtml(meetingTypeLabel(booking.meetingType))}</span></span>
         </div>
         <div class="meta">
           <span>${formatDateTime(booking.startTime)} - ${formatDateTime(booking.endTime)}</span>
@@ -751,7 +959,7 @@
       <article class="booking-card-item">
         <div class="booking-top">
           <span class="booking-title">${escapeHtml(booking.title)}</span>
-          <span class="badge ${String(booking.meetingType || 'ONSITE').toLowerCase()}">${escapeHtml(meetingTypeLabel(booking.meetingType))}</span>
+          <span>${priorityBadge(booking.priority)} <span class="badge ${escapeHtml(String(booking.meetingType || 'ONSITE').toLowerCase())}">${escapeHtml(meetingTypeLabel(booking.meetingType))}</span></span>
         </div>
         <div class="meta">
           <span><strong>เวลา:</strong> ${formatDateTime(booking.startTime)} - ${formatDateTime(booking.endTime)}</span>
@@ -769,10 +977,10 @@
     bookingTableBody.innerHTML = items.map((booking) => `
       <tr>
         <td>${formatDateTime(booking.startTime)}<br><small class="muted">ถึง ${formatDateTime(booking.endTime)}</small></td>
-        <td><strong>${escapeHtml(booking.title)}</strong>${booking.notes ? `<br><small class="muted">${escapeHtml(booking.notes)}</small>` : ''}</td>
+        <td><strong>${escapeHtml(booking.title)}</strong> ${priorityBadge(booking.priority)}${booking.notes ? `<br><small class="muted">${escapeHtml(booking.notes)}</small>` : ''}</td>
         <td>${escapeHtml(booking.roomName || booking.roomId)}</td>
         <td>${escapeHtml(booking.requesterName)}${booking.requesterEmail ? `<br><small class="muted">${escapeHtml(booking.requesterEmail)}</small>` : ''}<br><small class="muted">${escapeHtml(departmentLabel(booking.department))}</small></td>
-        <td><span class="badge ${String(booking.meetingType || 'ONSITE').toLowerCase()}">${escapeHtml(meetingTypeLabel(booking.meetingType))}</span></td>
+        <td><span class="badge ${escapeHtml(String(booking.meetingType || 'ONSITE').toLowerCase())}">${escapeHtml(meetingTypeLabel(booking.meetingType))}</span></td>
         <td>${booking.meetUrl ? `<a href="${safeUrl(booking.meetUrl)}" target="_blank" rel="noopener">เข้า Meet</a>` : '-'}</td>
         <td>${booking.gpsUrl ? `<a href="${safeUrl(booking.gpsUrl)}" target="_blank" rel="noopener">เปิดแผนที่</a>` : '-'}</td>
       </tr>
@@ -822,7 +1030,7 @@
           </header>
           <div class="calendar-events">
             ${dayBookings.map((booking) => `
-              <article class="calendar-event-card ${String(booking.meetingType || 'ONSITE').toLowerCase()}">
+              <article class="calendar-event-card ${escapeHtml(String(booking.meetingType || 'ONSITE').toLowerCase())}">
                 <div class="event-time">${formatTimeInput(new Date(booking.startTime))} - ${formatTimeInput(new Date(booking.endTime))} น.</div>
                 <strong class="event-title">${escapeHtml(booking.title)}</strong>
                 <div class="event-meta">
@@ -858,6 +1066,7 @@
 
   function setAdminLoggedIn(session) {
     state.adminSessionToken = session ? (session.sessionToken || session.token || '') : '';
+    if (state.adminSessionToken && !state.memberToken) loadContacts();
     if (session && state.adminSessionToken) {
       adminState.textContent = `ผู้ดูแล: ${session.username}`;
       adminState.className = 'pill success-pill';
@@ -866,6 +1075,11 @@
       adminDashboardButton.disabled = false;
       adminBookingsButton.disabled = false;
       adminRoomsButton.disabled = false;
+      adminAccountsButton.disabled = false;
+      adminContactsButton.disabled = false;
+      accountSaveButton.disabled = false;
+      masterKeySaveButton.disabled = false;
+      adminKeySaveButton.disabled = false;
       adminAuditButton.disabled = false;
       adminFeatureSettingsSaveButton.disabled = false;
       recordingsFolderSaveButton.disabled = false;
@@ -885,6 +1099,13 @@
       adminDashboardButton.disabled = true;
       adminBookingsButton.disabled = true;
       adminRoomsButton.disabled = true;
+      adminAccountsButton.disabled = true;
+      adminContactsButton.disabled = true;
+      accountSaveButton.disabled = true;
+      masterKeySaveButton.disabled = true;
+      adminKeySaveButton.disabled = true;
+      adminAccountsTableBody.innerHTML = '';
+      state.adminAccounts = [];
       adminAuditButton.disabled = true;
       adminFeatureSettingsSaveButton.disabled = true;
       recordingsFolderSaveButton.disabled = true;
@@ -904,7 +1125,7 @@
     updateMemberViews();
   }
 
-  /* ---------- Staff sign-in with a mobile number ---------- */
+  /* ---------- Sign-in with a booking account (email + password) ---------- */
 
   function memberDisplayName(member) {
     return member.nickName ? `${member.fullName} (${member.nickName})` : member.fullName;
@@ -922,8 +1143,9 @@
     memberBar.hidden = !(state.member && (onBooking || onMine));
     if (state.member) {
       memberBarName.textContent = memberDisplayName(state.member);
-      memberBarPhone.textContent = state.member.phone;
+      memberBarEmail.textContent = state.member.email || '';
     }
+    if (!state.member) memberPasswordPanel.hidden = true;
     applyRequesterFields();
   }
 
@@ -944,7 +1166,7 @@
   }
 
   // The booking's department starts as the one this staff member last booked for, else the department
-  // on file for their phone number (asset system or registration). They can always pick another.
+  // on file for their account. They can always pick another.
   function applyDepartmentDefault() {
     if (departmentSelect.value || !state.member) return;
     const preferred = [state.member.lastDepartment, state.member.department]
@@ -995,17 +1217,19 @@
 
   function showMemberLoginStep() {
     memberLoginStep.hidden = false;
-    memberRegisterStep.hidden = true;
-    state.registerPhone = '';
+    memberSetPasswordStep.hidden = true;
+    state.setPasswordEmail = '';
+    memberFirstPassword.value = '';
+    memberFirstPasswordConfirm.value = '';
   }
 
-  function showMemberRegisterStep(result) {
-    state.registerPhone = result.phone;
-    memberRegisterPhone.textContent = result.phone;
-    memberDepartmentOptions.innerHTML = (result.departments || []).map((department) => `<option value="${escapeHtml(department)}"></option>`).join('');
+  function showMemberSetPasswordStep(result) {
+    state.setPasswordEmail = result.email;
+    memberSetPasswordName.textContent = result.fullName || '';
+    memberSetPasswordEmail.textContent = result.email;
     memberLoginStep.hidden = true;
-    memberRegisterStep.hidden = false;
-    memberFullName.focus();
+    memberSetPasswordStep.hidden = false;
+    memberFirstPassword.focus();
   }
 
   function setMember(session, remember) {
@@ -1016,9 +1240,10 @@
       else localStorage.removeItem('member_session');
     } catch (e) {}
     showMemberLoginStep();
-    memberPhoneInput.value = '';
+    memberPasswordInput.value = '';
     updateMemberViews();
     if (state.currentTab === 'mine') loadMyBookings();
+    loadContacts();
   }
 
   function clearMember() {
@@ -1034,12 +1259,13 @@
 
   async function memberLogin() {
     memberLoginButton.disabled = true;
-    showLoading('กำลังตรวจสอบเบอร์มือถือ...');
+    showLoading('กำลังตรวจสอบบัญชี...');
     try {
       const remember = memberRememberToggle.checked;
-      const result = await callApi('memberLogin', { phone: memberPhoneInput.value, remember });
-      if (result.status === 'register') {
-        showMemberRegisterStep(result);
+      const result = await callApi('memberLogin', { email: memberEmailInput.value, password: memberPasswordInput.value, remember });
+      memberPasswordInput.value = '';
+      if (result.status === 'setPassword') {
+        showMemberSetPasswordStep(result);
       } else {
         setMember(result, remember);
         showToast(`ยินดีต้อนรับ ${memberDisplayName(result.member)}`, 'success');
@@ -1052,27 +1278,56 @@
     }
   }
 
-  async function memberRegister() {
-    memberRegisterButton.disabled = true;
-    showLoading('กำลังลงทะเบียน...');
+  function passwordPairError(password, confirm) {
+    if (String(password).length < 6) return 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร';
+    if (password !== confirm) return 'รหัสผ่านทั้ง 2 ช่องไม่ตรงกัน';
+    return '';
+  }
+
+  async function memberSetFirstPassword() {
+    const problem = passwordPairError(memberFirstPassword.value, memberFirstPasswordConfirm.value);
+    if (problem) {
+      showResult({ eyebrow: 'Password', title: 'ตั้งรหัสผ่านไม่สำเร็จ', message: problem });
+      return;
+    }
+    memberSetPasswordButton.disabled = true;
+    showLoading('กำลังตั้งรหัสผ่าน...');
     try {
       const remember = memberRememberToggle.checked;
-      const result = await callApi('memberRegister', {
-        phone: state.registerPhone,
-        fullName: memberFullName.value,
-        nickName: memberNickName.value,
-        department: memberDepartment.value,
-        email: memberEmail.value,
-        remember
-      });
+      const result = await callApi('memberSetPassword', { email: state.setPasswordEmail, newPassword: memberFirstPassword.value, remember });
       setMember(result, remember);
-      [memberFullName, memberNickName, memberDepartment, memberEmail].forEach((input) => { input.value = ''; });
-      showToast('ลงทะเบียนเรียบร้อย เข้าสู่ระบบแล้ว', 'success');
+      showToast('ตั้งรหัสผ่านเรียบร้อย เข้าสู่ระบบแล้ว', 'success');
     } catch (error) {
-      showResult({ eyebrow: 'Register', title: 'ลงทะเบียนไม่สำเร็จ', message: error.message });
+      showResult({ eyebrow: 'Password', title: 'ตั้งรหัสผ่านไม่สำเร็จ', message: error.message });
     } finally {
       hideLoading();
-      memberRegisterButton.disabled = false;
+      memberSetPasswordButton.disabled = false;
+    }
+  }
+
+  function toggleMemberPasswordPanel(show) {
+    memberPasswordPanel.hidden = !show;
+    [memberCurrentPassword, memberNewPasswordInput, memberNewPasswordConfirm].forEach((input) => { input.value = ''; });
+    if (show) memberCurrentPassword.focus();
+  }
+
+  async function memberChangePassword() {
+    const problem = passwordPairError(memberNewPasswordInput.value, memberNewPasswordConfirm.value);
+    if (problem) {
+      showResult({ eyebrow: 'Password', title: 'เปลี่ยนรหัสผ่านไม่สำเร็จ', message: problem });
+      return;
+    }
+    memberPasswordSaveButton.disabled = true;
+    showLoading('กำลังเปลี่ยนรหัสผ่าน...');
+    try {
+      await callApi('memberChangePassword', { memberToken: state.memberToken, currentPassword: memberCurrentPassword.value, newPassword: memberNewPasswordInput.value });
+      toggleMemberPasswordPanel(false);
+      showToast('เปลี่ยนรหัสผ่านเรียบร้อย', 'success');
+    } catch (error) {
+      showResult({ eyebrow: 'Password', title: 'เปลี่ยนรหัสผ่านไม่สำเร็จ', message: error.message });
+    } finally {
+      hideLoading();
+      memberPasswordSaveButton.disabled = false;
     }
   }
 
@@ -1091,7 +1346,9 @@
       const member = await callApi('memberVerify', { memberToken: saved.token });
       setMember({ token: saved.token, member }, true);
     } catch (error) {
-      clearMember();
+      // A network/quota hiccup must not sign the person out; only a rejected session does.
+      if (isAuthError(error)) clearMember();
+      else console.warn('Member session check failed:', error.message);
     }
   }
 
@@ -1104,7 +1361,7 @@
       <article class="booking-item my-booking-item${cancelled ? ' is-cancelled' : ''}">
         <div class="booking-top">
           <span class="booking-title">${escapeHtml(booking.title)}</span>
-          <span><span class="badge ${escapeHtml(String(booking.meetingType || 'ONSITE').toLowerCase())}">${escapeHtml(meetingTypeLabel(booking.meetingType))}</span> ${statusBadge}</span>
+          <span>${priorityBadge(booking.priority)} <span class="badge ${escapeHtml(String(booking.meetingType || 'ONSITE').toLowerCase())}">${escapeHtml(meetingTypeLabel(booking.meetingType))}</span> ${statusBadge}</span>
         </div>
         <div class="meta">
           <span>${formatDateTime(booking.startTime)} - ${formatDateTime(booking.endTime)}</span>
@@ -1113,7 +1370,9 @@
           ${attendees.length ? `<span>ผู้ร่วมจัด ${attendees.length} คน: ${escapeHtml(attendees.join(', '))}</span>` : ''}
           ${booking.notes ? `<span>หมายเหตุ: ${escapeHtml(booking.notes)}</span>` : ''}
           ${booking.meetUrl && !cancelled ? `<a href="${safeUrl(booking.meetUrl)}" target="_blank" rel="noopener">เข้า Google Meet</a>` : ''}
+          ${/^[A-Za-z0-9_-]+$/.test(String(booking.recordingFolderId || '')) ? `<a href="https://drive.google.com/drive/folders/${booking.recordingFolderId}" target="_blank" rel="noopener">เปิดโฟลเดอร์ประชุม (วิดีโอ + ไฟล์ที่เกี่ยวข้อง)</a>` : ''}
           ${recordingIds.map((id, index) => `<a href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">ไฟล์บันทึก${recordingIds.length > 1 ? ` ${index + 1}` : ''}</a>`).join('')}
+          ${summaryLinks(booking).join('')}
           ${booking.gpsUrl ? `<a href="${safeUrl(booking.gpsUrl)}" target="_blank" rel="noopener">เปิด GPS / Google Maps</a>` : ''}
         </div>
         ${booking.canEditAttendees || booking.canCancel ? `
@@ -1247,7 +1506,7 @@
           <article class="booking-item">
             <div class="booking-top">
               <span class="booking-title">${escapeHtml(booking.title)}</span>
-              <span class="badge ${String(booking.status).toLowerCase()}">${escapeHtml(booking.status)}</span>
+              <span>${priorityBadge(booking.priority)} <span class="badge ${String(booking.status).toLowerCase()}">${escapeHtml(booking.status)}</span></span>
             </div>
             <div class="meta">
               <span>${formatDateTime(booking.startTime)} - ${formatDateTime(booking.endTime)}</span>
@@ -1265,7 +1524,9 @@
     }
   }
 
-  async function loadAdminBookings() {
+  // quiet: a background refresh (after a booking) reports a failure as a toast, so it does not
+  // replace the "จองสำเร็จ" message with an error box.
+  async function loadAdminBookings(quiet) {
     if (!state.adminSessionToken) return;
     adminBookingsButton.disabled = true;
     try {
@@ -1284,11 +1545,15 @@
         const canEditAttendees = isOnline && !isCancelled && booking.calendarEventId && new Date(booking.endTime) > new Date();
         // Admins always see the recordings; requesters see them in their own list only when shared with co-hosts.
         const recordingIds = String(booking.recordingFileId || '').split(',').map((id) => id.trim()).filter((id) => /^[A-Za-z0-9_-]+$/.test(id));
-        const recordingLinks = recordingIds.map((id, index) => `<a href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">ไฟล์บันทึก${recordingIds.length > 1 ? ` ${index + 1}` : ''}</a>`).join(' · ');
+        const recordingLinks = recordingIds.map((id, index) => `<a href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">ไฟล์บันทึก${recordingIds.length > 1 ? ` ${index + 1}` : ''}</a>`)
+          .concat(summaryLinks(booking))
+          .concat(booking.summaryStatus && SUMMARY_STATUS_LABELS[booking.summaryStatus] ? [`<span class="muted">สรุปประชุม: ${escapeHtml(SUMMARY_STATUS_LABELS[booking.summaryStatus])}</span>`] : [])
+          .join(' · ');
+        const canSummarize = isOnline && !isCancelled && booking.meetUrl && new Date(booking.endTime) < new Date() && state.meetingSummaryEnabled;
         return `
           <tr>
             <td>${formatDateTime(booking.startTime)}<br><small class="muted">ถึง ${formatDateTime(booking.endTime)}</small></td>
-            <td><strong>${escapeHtml(booking.title)}</strong>${booking.meetUrl ? `<br><a href="${safeUrl(booking.meetUrl)}" target="_blank" rel="noopener">เปิด Google Meet</a>` : ''}${recordingLinks ? `<br><small class="recording-links">${recordingLinks}</small>` : ''}${attendees.length ? `<small class="muted attendee-summary">ผู้ร่วมจัด ${attendees.length} คน: ${escapeHtml(attendees.join(', '))}</small>` : ''}</td>
+            <td><strong>${escapeHtml(booking.title)}</strong> ${priorityBadge(booking.priority)}${booking.meetUrl ? `<br><a href="${safeUrl(booking.meetUrl)}" target="_blank" rel="noopener">เปิด Google Meet</a>` : ''}${recordingLinks ? `<br><small class="recording-links">${recordingLinks}</small>` : ''}${attendees.length ? `<small class="muted attendee-summary">ผู้ร่วมจัด ${attendees.length} คน: ${escapeHtml(attendees.join(', '))}</small>` : ''}</td>
             <td>${escapeHtml(booking.roomName || booking.roomId)}<br><span class="badge ${escapeHtml(String(booking.meetingType || 'ONSITE').toLowerCase())}">${escapeHtml(meetingTypeLabel(booking.meetingType))}</span><br><small class="muted">${escapeHtml(departmentLabel(booking.department))}</small></td>
             <td>${escapeHtml(booking.requesterName)}${booking.requesterPhone ? `<br><small class="muted">${escapeHtml(booking.requesterPhone)}</small>` : ''}${booking.requesterEmail ? `<br><small class="muted">${escapeHtml(booking.requesterEmail)}</small>` : ''}</td>
             <td><span class="badge ${isCancelled ? 'cancelled' : 'confirmed'}">${isCancelled ? 'ยกเลิกแล้ว' : 'ปกติ'}</span></td>
@@ -1296,6 +1561,7 @@
               <div class="table-actions">
                 ${canEditAttendees ? `<button type="button" class="secondary admin-edit-attendees" data-booking-id="${escapeHtml(booking.id)}">ผู้ร่วมจัด (${attendees.length})</button>` : ''}
                 ${needsMeetRetry ? `<button type="button" class="secondary admin-configure-meet" data-booking-id="${escapeHtml(booking.id)}">ลองตั้งค่า Meet อีกครั้ง</button>` : ''}
+                ${canSummarize ? `<button type="button" class="secondary admin-summarize-meeting" data-booking-id="${escapeHtml(booking.id)}">${booking.summarySlidesUrl ? 'สรุปประชุมใหม่' : 'สรุปประชุมจากวิดีโอ'}</button>` : ''}
                 ${!isCancelled ? `<button type="button" class="danger-button admin-cancel-booking" data-booking-id="${escapeHtml(booking.id)}">ยกเลิกจอง</button>` : '<span class="muted">-</span>'}
               </div>
             </td>
@@ -1303,9 +1569,164 @@
         `;
       }).join('');
     } catch (error) {
-      showResult({ eyebrow: 'Bookings', title: 'โหลดรายการจองไม่สำเร็จ', message: error.message });
+      if (quiet === true) showToast(`รีเฟรชรายการจองไม่สำเร็จ: ${error.message}`, 'error');
+      else showResult({ eyebrow: 'Bookings', title: 'โหลดรายการจองไม่สำเร็จ', message: error.message });
     } finally {
       adminBookingsButton.disabled = !state.adminSessionToken;
+    }
+  }
+
+  function accountRoleLabel(role) {
+    return role === 'ADMIN' ? 'ผู้ดูแล' : 'ผู้จอง';
+  }
+
+  function renderAdminAccounts() {
+    const accounts = state.adminAccounts || [];
+    adminAccountsTableBody.innerHTML = accounts.length ? accounts.map((account) => `
+      <tr>
+        <td><strong>${escapeHtml(account.fullName)}</strong>${account.nickName ? ` (${escapeHtml(account.nickName)})` : ''}${account.position ? `<br><small class="muted">${escapeHtml(account.position)}</small>` : ''}${account.phone ? `<br><small class="muted">${escapeHtml(account.phone)}</small>` : ''}</td>
+        <td>${escapeHtml(account.email)}</td>
+        <td>${accountRoleLabel(account.role)}</td>
+        <td>${account.hasPassword ? '<span class="badge confirmed">ตั้งแล้ว</span>' : '<span class="badge pending">ยังไม่ตั้ง</span>'}${account.lastLoginAt ? `<br><small class="muted">เข้าล่าสุด ${formatDateTime(account.lastLoginAt)}</small>` : ''}</td>
+        <td>${account.active ? '<span class="badge confirmed">ใช้งาน</span>' : '<span class="badge cancelled">ปิดใช้งาน</span>'}</td>
+        <td><div class="table-actions"><button type="button" class="secondary admin-edit-account" data-account-id="${escapeHtml(account.id)}">แก้ไข / ตั้งรหัส</button></div></td>
+      </tr>
+    `).join('') : '<tr><td colspan="6">ยังไม่มีบัญชี</td></tr>';
+  }
+
+  async function loadAdminAccounts() {
+    if (!state.adminSessionToken) return;
+    adminAccountsButton.disabled = true;
+    try {
+      state.adminAccounts = await callApi('adminAccounts', { sessionToken: state.adminSessionToken }) || [];
+      renderAdminAccounts();
+    } catch (error) {
+      adminAccountsState.textContent = `โหลดบัญชีไม่สำเร็จ: ${error.message}`;
+    } finally {
+      adminAccountsButton.disabled = !state.adminSessionToken;
+    }
+  }
+
+  function resetAccountForm() {
+    accountForm.reset();
+    accountIdInput.value = '';
+    accountActiveToggle.checked = true;
+    accountRoleSelect.value = 'USER';
+    accountFormTitle.textContent = 'เพิ่มบัญชีใหม่';
+    accountPasswordField.hidden = true;
+    accountPasswordInput.value = '';
+  }
+
+  function editAccount(id) {
+    const account = (state.adminAccounts || []).find((item) => item.id === id);
+    if (!account) return;
+    accountIdInput.value = account.id;
+    accountEmailInput.value = account.email;
+    accountFullNameInput.value = account.fullName;
+    accountNickNameInput.value = account.nickName || '';
+    accountPositionInput.value = account.position || '';
+    accountPhoneInput.value = account.phone || '';
+    accountRoleSelect.value = account.role === 'ADMIN' ? 'ADMIN' : 'USER';
+    accountActiveToggle.checked = account.active;
+    accountFormTitle.textContent = `แก้ไขบัญชี: ${account.fullName}`;
+    accountPasswordField.hidden = false;
+    accountPasswordInput.value = '';
+    if (typeof accountForm.scrollIntoView === 'function') accountForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function saveAccount() {
+    if (!state.adminSessionToken) return;
+    accountSaveButton.disabled = true;
+    try {
+      const saved = await callApi('adminSaveAccount', {
+        sessionToken: state.adminSessionToken,
+        account: {
+          id: accountIdInput.value,
+          email: accountEmailInput.value,
+          fullName: accountFullNameInput.value,
+          nickName: accountNickNameInput.value,
+          position: accountPositionInput.value,
+          phone: accountPhoneInput.value,
+          role: accountRoleSelect.value,
+          active: accountActiveToggle.checked
+        }
+      });
+      await loadAdminAccounts();
+      editAccount(saved.id);
+      adminAccountsState.textContent = `บันทึกบัญชี ${saved.email} แล้ว`;
+      showToast('บันทึกบัญชีแล้ว', 'success');
+    } catch (error) {
+      showResult({ eyebrow: 'Accounts', title: 'บันทึกบัญชีไม่สำเร็จ', message: error.message });
+    } finally {
+      accountSaveButton.disabled = !state.adminSessionToken;
+    }
+  }
+
+  async function setAccountPassword(clear) {
+    const id = accountIdInput.value;
+    const account = (state.adminAccounts || []).find((item) => item.id === id);
+    if (!state.adminSessionToken || !account) return;
+    const password = clear ? '' : accountPasswordInput.value;
+    if (!clear && password.length < 6) {
+      showResult({ eyebrow: 'Accounts', title: 'ตั้งรหัสผ่านไม่สำเร็จ', message: 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร' });
+      return;
+    }
+    if (clear && !window.confirm(`ล้างรหัสผ่านของ ${account.fullName}? เจ้าของบัญชีจะต้องตั้งรหัสใหม่ตอนเข้าครั้งหน้า`)) return;
+    accountPasswordSaveButton.disabled = true;
+    accountPasswordClearButton.disabled = true;
+    try {
+      await callApi('adminSetAccountPassword', { sessionToken: state.adminSessionToken, memberId: id, password });
+      accountPasswordInput.value = '';
+      await loadAdminAccounts();
+      adminAccountsState.textContent = clear ? `ล้างรหัสผ่านของ ${account.email} แล้ว` : `ตั้งรหัสผ่านใหม่ให้ ${account.email} แล้ว`;
+      showToast(clear ? 'ล้างรหัสผ่านแล้ว' : 'ตั้งรหัสผ่านแล้ว', 'success');
+    } catch (error) {
+      showResult({ eyebrow: 'Accounts', title: 'ตั้งรหัสผ่านไม่สำเร็จ', message: error.message });
+    } finally {
+      accountPasswordSaveButton.disabled = false;
+      accountPasswordClearButton.disabled = false;
+    }
+  }
+
+  async function saveAdminKey() {
+    if (!state.adminSessionToken) return;
+    const adminKey = adminKeyInput.value;
+    if (adminKey.length < 6) {
+      showResult({ eyebrow: 'Accounts', title: 'เปลี่ยนรหัสผู้ดูแลไม่สำเร็จ', message: 'รหัสผู้ดูแลต้องยาวอย่างน้อย 6 ตัวอักษร' });
+      return;
+    }
+    if (!window.confirm('เปลี่ยนรหัสผู้ดูแล? รหัสเดิมจะใช้ไม่ได้ทันที')) return;
+    adminKeySaveButton.disabled = true;
+    try {
+      await callApi('adminSetAdminKey', { sessionToken: state.adminSessionToken, adminKey });
+      adminKeyInput.value = '';
+      adminAccountsState.textContent = 'เปลี่ยนรหัสผู้ดูแลแล้ว';
+      showToast('เปลี่ยนรหัสผู้ดูแลแล้ว', 'success');
+    } catch (error) {
+      showResult({ eyebrow: 'Accounts', title: 'เปลี่ยนรหัสผู้ดูแลไม่สำเร็จ', message: error.message });
+    } finally {
+      adminKeySaveButton.disabled = !state.adminSessionToken;
+    }
+  }
+
+  async function saveMasterKey() {
+    if (!state.adminSessionToken) return;
+    const masterKey = masterKeyInput.value;
+    if (masterKey.length < 6) {
+      showResult({ eyebrow: 'Accounts', title: 'เปลี่ยนมาสเตอร์คีย์ไม่สำเร็จ', message: 'มาสเตอร์คีย์ต้องยาวอย่างน้อย 6 ตัวอักษร' });
+      return;
+    }
+    if (!window.confirm('เปลี่ยนรหัสมาสเตอร์คีย์? รหัสเดิมจะใช้ไม่ได้ทันที')) return;
+    masterKeySaveButton.disabled = true;
+    try {
+      await callApi('adminSetMasterKey', { sessionToken: state.adminSessionToken, masterKey });
+      masterKeyInput.value = '';
+      adminAccountsState.textContent = 'เปลี่ยนมาสเตอร์คีย์แล้ว';
+      showToast('เปลี่ยนมาสเตอร์คีย์แล้ว', 'success');
+    } catch (error) {
+      showResult({ eyebrow: 'Accounts', title: 'เปลี่ยนมาสเตอร์คีย์ไม่สำเร็จ', message: error.message });
+    } finally {
+      masterKeySaveButton.disabled = !state.adminSessionToken;
     }
   }
 
@@ -1349,8 +1770,16 @@
 
   const auditActionLabels = {
     ADMIN_LOGIN: 'เข้าสู่ระบบผู้ดูแล',
-    MEMBER_LOGIN: 'ผู้ใช้เข้าสู่ระบบด้วยเบอร์มือถือ',
-    MEMBER_REGISTERED: 'ผู้ใช้ลงทะเบียนครั้งแรก',
+    MEMBER_LOGIN: 'ผู้ใช้เข้าสู่ระบบ (อีเมล + รหัสผ่าน)',
+    MEMBER_REGISTERED: 'ผู้ใช้ลงทะเบียนครั้งแรก (ระบบเดิม)',
+    MEMBER_PASSWORD_SET: 'ตั้งรหัสผ่านบัญชีจองห้อง',
+    MEMBER_PASSWORD_CLEARED: 'ล้างรหัสผ่านบัญชีจองห้อง',
+    MEMBER_PASSWORD_CHANGED: 'ผู้ใช้เปลี่ยนรหัสผ่านเอง',
+    MEMBER_ACCOUNT_CREATED: 'เพิ่มบัญชีจองห้อง',
+    MEMBER_ACCOUNT_UPDATED: 'แก้ไขบัญชีจองห้อง',
+    MEMBER_ACCOUNTS_SEEDED: 'สร้างบัญชีจองห้องเริ่มต้น',
+    MEMBER_MASTER_KEY_CHANGED: 'เปลี่ยนรหัสมาสเตอร์คีย์',
+    ADMIN_KEY_CHANGED: 'เปลี่ยนรหัสผู้ดูแล',
     ADMIN_CREATED: 'สร้างบัญชีผู้ดูแล',
     BOOKING_CREATED: 'สร้างรายการจอง',
     BOOKING_CANCELLED: 'ยกเลิกรายการจอง',
@@ -1373,7 +1802,7 @@
 
   const auditEntityLabels = {
     admin: 'บัญชีผู้ดูแล',
-    member: 'ผู้ใช้ (เบอร์มือถือ)',
+    member: 'บัญชีจองห้อง',
     booking: 'รายการจอง',
     room: 'ห้องหรือทรัพยากร',
     settings: 'การตั้งค่าระบบ',
@@ -1653,6 +2082,11 @@
     meetAutoRecordingToggle.checked = !!settings.meetAutoRecordingEnabled;
     meetCoHostsToggle.checked = !!settings.meetCoHostsEnabled;
     meetRecordingsAdminOnlyToggle.checked = !!settings.meetRecordingsAdminOnly;
+    meetingSummaryToggle.checked = !!settings.meetingSummaryEnabled;
+    state.meetingSummaryEnabled = !!settings.meetingSummaryEnabled && !!settings.meetingSummaryReady;
+    meetingSummaryHint.textContent = settings.meetingSummaryReady
+      ? `พร้อมใช้ (โมเดล ${settings.meetingSummaryModel || 'ค่าเริ่มต้น'})`
+      : 'ยังใช้ไม่ได้: ต้องใส่ GEMINI_API_KEY ใน Script Properties ของโปรเจกต์ Apps Script ก่อน (ดู MEETING_SUMMARY_SETUP.md)';
     meetAutoEndToggle.checked = !!settings.meetAutoEndEnabled;
     meetAutoEndMinutesInput.value = settings.meetAutoEndMinutes || 10;
     if (settings.maxMeetingAttendees) {
@@ -1767,6 +2201,8 @@
       loadAdminDashboard(),
       loadAdminBookings(),
       loadAdminRooms(),
+      loadAdminAccounts(),
+      loadAdminContacts(),
       loadAdminFeatureSettings(),
       loadAdminRecordingsFolder(),
       loadAdminDepartments(),
@@ -1785,15 +2221,22 @@
       const response = await callApi('adminVerifySession', { sessionToken: parsed.token });
       if (response && response.active) {
         setAdminLoggedIn({ sessionToken: parsed.token, username: parsed.username || response.username });
-        await loadAdminWorkspace();
-        await refreshBookings();
         showToast(`เข้าสู่ระบบผู้ดูแลอัตโนมัติ (${parsed.username || response.username})`, 'success');
+        // Panels that fail to load later do not mean the sign-in is invalid.
+        try {
+          await loadAdminWorkspace();
+          await refreshBookings();
+        } catch (loadError) {
+          console.warn('Admin panels load:', loadError.message);
+        }
       } else {
         localStorage.removeItem('admin_session');
       }
     } catch (error) {
       console.warn('Auto restore session:', error.message);
-      try { localStorage.removeItem('admin_session'); } catch (e) {}
+      if (isAuthError(error)) {
+        try { localStorage.removeItem('admin_session'); } catch (e) {}
+      }
     }
   }
 
@@ -1801,7 +2244,11 @@
     showLoading('กำลังโหลดข้อมูลระบบ...');
     try {
       setDefaultTimes();
-      const bootstrap = await callApi('bootstrap');
+      // Speed: the sign-in check runs while the starting data loads, and the starting data
+      // usually arrives with the page itself (window.__BOOTSTRAP), saving a round trip.
+      const memberRestore = restoreMemberSession();
+      const preloaded = window.__BOOTSTRAP && window.__BOOTSTRAP.ok ? window.__BOOTSTRAP.data : null;
+      const bootstrap = preloaded || await callApi('bootstrap');
       state.rooms = bootstrap.rooms || [];
       state.maxAttendees = Number((bootstrap.settings || {}).maxMeetingAttendees) || 24;
       state.ownerEmail = String((bootstrap.settings || {}).ownerEmail || '').toLowerCase();
@@ -1809,10 +2256,11 @@
       renderDepartmentOptions();
       bookingAttendees.render();
       renderRooms();
-      await restoreMemberSession();
-      await restoreAdminSession();
+      await memberRestore;
       updateMemberViews();
       setStatus('พร้อมใช้งาน', 'success');
+      // The admin panels fill in the background; the booking page is usable right away.
+      restoreAdminSession();
     } catch (error) {
       setStatus(error.message, 'error');
       showResult({ eyebrow: 'Load Error', title: 'โหลดระบบไม่สำเร็จ', message: error.message });
@@ -1838,7 +2286,9 @@
 
     try {
       const identity = state.member ? { memberToken: state.memberToken } : { sessionToken: state.adminSessionToken };
-      const booking = await callApi('createBooking', Object.assign({}, data, identity));
+      if (!state.bookingRequestId) state.bookingRequestId = newRequestId();
+      const booking = await callApi('createBooking', Object.assign({}, data, identity, { requestId: state.bookingRequestId }));
+      state.bookingRequestId = '';
       if (state.member) rememberMemberDepartment(booking.department);
       form.reset();
       bookingAttendees.clear();
@@ -1846,9 +2296,10 @@
       renderRooms();
       updateMemberViews();
       if (state.member) loadMyBookings();
+      loadContacts();
       if (state.adminSessionToken) {
-        await refreshBookings();
-        await loadAdminBookings();
+        // The booking is saved: a failed list refresh must not show "จองไม่สำเร็จ".
+        Promise.allSettled([refreshBookings(), loadAdminBookings(true)]);
       }
       if (booking.meetUrl) {
         const invited = (booking.invitedEmails || []).filter((email) => email !== state.ownerEmail);
@@ -1885,17 +2336,23 @@
     updateMemberViews();
   });
 
-  memberLoginButton.addEventListener('click', memberLogin);
-  memberPhoneInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      memberLogin();
-    }
+  memberLoginStep.addEventListener('submit', (event) => {
+    event.preventDefault();
+    memberLogin();
   });
-  memberRegisterButton.addEventListener('click', memberRegister);
-  memberChangePhoneButton.addEventListener('click', () => {
+  memberSetPasswordStep.addEventListener('submit', (event) => {
+    event.preventDefault();
+    memberSetFirstPassword();
+  });
+  memberBackToLoginButton.addEventListener('click', () => {
     showMemberLoginStep();
-    memberPhoneInput.focus();
+    memberEmailInput.focus();
+  });
+  memberChangePasswordButton.addEventListener('click', () => toggleMemberPasswordPanel(memberPasswordPanel.hidden));
+  memberPasswordCancelButton.addEventListener('click', () => toggleMemberPasswordPanel(false));
+  memberPasswordForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    memberChangePassword();
   });
   memberLogoutButton.addEventListener('click', memberLogout);
   myBookingsRefreshButton.addEventListener('click', async () => {
@@ -2000,6 +2457,43 @@
   adminDashboardButton.addEventListener('click', loadAdminDashboard);
   adminBookingsButton.addEventListener('click', loadAdminBookings);
   adminRoomsButton.addEventListener('click', loadAdminRooms);
+  adminAccountsButton.addEventListener('click', loadAdminAccounts);
+  adminContactsButton.addEventListener('click', loadAdminContacts);
+  adminContactsTableBody.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-contact-action]');
+    if (!button || !state.adminSessionToken) return;
+    const email = button.dataset.email;
+    const contact = contactFor(email) || { email, name: '' };
+    try {
+      if (button.dataset.contactAction === 'rename') {
+        const name = window.prompt(`ชื่อที่แสดงของ ${email}`, contact.name || '');
+        if (name === null) return;
+        state.contacts = await callApi('adminRenameContact', { sessionToken: state.adminSessionToken, email, name });
+        showToast('แก้ชื่อแล้ว', 'success');
+      } else {
+        if (!window.confirm(`ลบ ${contact.name || email} ออกจากรายชื่อที่เคยเชิญ? (ไม่กระทบการจองเดิม)`)) return;
+        state.contacts = await callApi('adminRemoveContact', { sessionToken: state.adminSessionToken, email });
+        showToast('ลบออกจากรายชื่อแล้ว', 'success');
+      }
+      renderContacts();
+      renderAdminContacts();
+    } catch (error) {
+      showResult({ eyebrow: 'Contacts', title: 'แก้รายชื่อไม่สำเร็จ', message: error.message });
+    }
+  });
+  adminAccountsTableBody.addEventListener('click', (event) => {
+    const button = event.target.closest('.admin-edit-account');
+    if (button) editAccount(button.dataset.accountId);
+  });
+  accountForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    saveAccount();
+  });
+  accountFormResetButton.addEventListener('click', resetAccountForm);
+  accountPasswordSaveButton.addEventListener('click', () => setAccountPassword(false));
+  accountPasswordClearButton.addEventListener('click', () => setAccountPassword(true));
+  masterKeySaveButton.addEventListener('click', saveMasterKey);
+  adminKeySaveButton.addEventListener('click', saveAdminKey);
   departmentAddButton.addEventListener('click', async () => {
     if (!state.adminSessionToken) return;
     const name = departmentNameInput.value.trim();
@@ -2046,6 +2540,7 @@
         meetAutoRecordingEnabled: meetAutoRecordingToggle.checked,
         meetCoHostsEnabled: meetCoHostsToggle.checked,
         meetRecordingsAdminOnly: meetRecordingsAdminOnlyToggle.checked,
+        meetingSummaryEnabled: meetingSummaryToggle.checked,
         meetAutoEndEnabled: meetAutoEndToggle.checked,
         meetAutoEndMinutes: Number(meetAutoEndMinutesInput.value) || 10,
         maxMeetingAttendees: Number(maxMeetingAttendeesInput.value) || 24
@@ -2058,7 +2553,7 @@
       showResult({
         eyebrow: 'Feature Settings',
         title: 'บันทึกการตั้งค่าแล้ว',
-        message: `อีเมลแจ้งเตือน: ${settings.emailNotificationsEnabled ? 'เปิด' : 'ปิด'}\nOpen access ของ Meet: ${settings.meetOpenAccessEnabled ? 'เปิด' : 'ปิด'}\nAuto-record ของ Meet: ${settings.meetAutoRecordingEnabled ? 'เปิด' : 'ปิด'}\nผู้ร่วมจัด (co-host): ${settings.meetCoHostsEnabled ? 'ผู้จองและผู้เข้าร่วมทุกคน' : 'ปิด'}\nไฟล์บันทึก: ${settings.meetRecordingsAdminOnly ? 'เฉพาะผู้ดูแล' : 'ตามที่ Google แชร์'}\nAuto End Meeting: ${settings.meetAutoEndEnabled ? 'เปิด (' + settings.meetAutoEndMinutes + ' นาที)' : 'ปิด'}\nผู้เข้าร่วมสูงสุดต่อการจอง: ${settings.maxMeetingAttendees} อีเมล`
+        message: `อีเมลแจ้งเตือน: ${settings.emailNotificationsEnabled ? 'เปิด' : 'ปิด'}\nOpen access ของ Meet: ${settings.meetOpenAccessEnabled ? 'เปิด' : 'ปิด'}\nAuto-record ของ Meet: ${settings.meetAutoRecordingEnabled ? 'เปิด' : 'ปิด'}\nผู้ร่วมจัด (co-host): ${settings.meetCoHostsEnabled ? 'ผู้จองและผู้เข้าร่วมทุกคน' : 'ปิด'}\nไฟล์บันทึก: ${settings.meetRecordingsAdminOnly ? 'เฉพาะผู้ดูแล' : 'ตามที่ Google แชร์'}\nAuto End Meeting: ${settings.meetAutoEndEnabled ? 'เปิด (' + settings.meetAutoEndMinutes + ' นาที)' : 'ปิด'}\nผู้เข้าร่วมสูงสุดต่อการจอง: ${settings.maxMeetingAttendees} อีเมล\nสรุปประชุมจากวิดีโอ: ${settings.meetingSummaryEnabled ? (settings.meetingSummaryReady ? 'เปิด' : 'เปิด (ยังไม่มี GEMINI_API_KEY)') : 'ปิด'}`
       });
     } catch (error) {
       setFeatureSettingsState(`บันทึกไม่สำเร็จ: ${error.message}`, 'is-error');
@@ -2135,14 +2630,44 @@
     }
   });
 
+  meetingSummaryKeySaveButton.addEventListener('click', async () => {
+    if (!state.adminSessionToken) return;
+    const apiKey = meetingSummaryKeyInput.value.trim();
+    if (!apiKey && !window.confirm('ลบ Gemini API key? การสรุปประชุมจะหยุดจนกว่าจะใส่คีย์ใหม่')) return;
+    meetingSummaryKeySaveButton.disabled = true;
+    showLoading(apiKey ? 'กำลังตรวจ API key กับ Google...' : 'กำลังลบคีย์...');
+    try {
+      const result = await callApi('adminSetGeminiKey', { sessionToken: state.adminSessionToken, apiKey });
+      meetingSummaryKeyInput.value = '';
+      renderFeatureSettings(await callApi('adminFeatureSettings', { sessionToken: state.adminSessionToken }));
+      showResult({
+        eyebrow: 'Meeting Summary',
+        title: result.saved ? 'บันทึก Gemini API key แล้ว' : 'ลบ Gemini API key แล้ว',
+        message: result.saved
+          ? `รุ่นหลัก: ${result.model}\nรุ่นสำรองเมื่อโควต้าหมด: ${result.fallbackModel || '-'}${meetingSummaryToggle.checked ? '' : '\n\nอย่าลืมเปิดสวิตช์ "สรุปประชุมอัตโนมัติจากวิดีโอ" แล้วกดบันทึกการตั้งค่า'}`
+          : 'การสรุปประชุมจะหยุดจนกว่าจะใส่คีย์ใหม่'
+      });
+    } catch (error) {
+      showResult({ eyebrow: 'Meeting Summary', title: 'บันทึกคีย์ไม่สำเร็จ', message: error.message });
+    } finally {
+      hideLoading();
+      meetingSummaryKeySaveButton.disabled = false;
+    }
+  });
+
   adminClearBookingDataButton.addEventListener('click', async () => {
     if (!state.adminSessionToken) return;
-    const confirmed = window.confirm('ยืนยันล้างข้อมูลจองทั้งหมด? ระบบจะลบ bookings และ booking_index แต่ไม่ลบ admin, rooms, settings หรือ schema');
-    if (!confirmed) return;
+    const phrase = 'ล้างข้อมูลจอง';
+    const typed = window.prompt(`คำเตือน: จะลบรายการจองทั้งหมด และยกเลิกนัด Google Calendar ที่ยังไม่ถึงเวลา (ผู้เข้าร่วมจะได้อีเมลยกเลิก)\nระบบสำรองชีต bookings ไว้ก่อนลบ\n\nพิมพ์คำว่า "${phrase}" เพื่อยืนยัน`);
+    if (typed === null) return;
+    if (String(typed).trim() !== phrase) {
+      showResult({ eyebrow: 'Maintenance', title: 'ยังไม่ได้ล้างข้อมูล', message: `ต้องพิมพ์ "${phrase}" ให้ตรงเพื่อยืนยัน` });
+      return;
+    }
     adminClearBookingDataButton.disabled = true;
     showLoading('กำลังล้างข้อมูลจอง...');
     try {
-      const result = await callApi('adminClearBookingData', { sessionToken: state.adminSessionToken });
+      const result = await callApi('adminClearBookingData', { sessionToken: state.adminSessionToken, confirmText: phrase });
       await refreshBookings();
       await loadAdminDashboard();
       await loadAdminBookings();
@@ -2189,7 +2714,7 @@
     const pending = modalAttendees.addFromInput();
     if (pending.invalid.length || pending.overLimit.length) return;
     if (!modalAttendees.get().length && !booking.requesterEmail) {
-      attendeeModalError.textContent = 'กรุณาใส่อีเมลอย่างน้อย 1 คน (ใส่อีเมลตัวเองก็ได้) เพื่อให้มีคนเปิดห้องและอัดวิดีโอการประชุมได้';
+      attendeeModalError.textContent = 'กรุณาใส่อีเมลอย่างน้อย 1 คน (ใส่อีเมลตัวเองก็ได้) เพื่อให้มีคนเปิดห้องและบันทึกวิดีโอการประชุมอัตโนมัติได้';
       attendeeModalError.hidden = false;
       return;
     }
@@ -2197,8 +2722,9 @@
     showLoading('กำลังบันทึกผู้ร่วมจัดและส่งคำเชิญ...');
     try {
       const result = asMember
-        ? await callApi('memberUpdateAttendees', { memberToken: state.memberToken, bookingId: booking.id, attendeeEmails: modalAttendees.get() })
-        : await callApi('adminUpdateAttendees', { sessionToken: state.adminSessionToken, bookingId: booking.id, attendeeEmails: modalAttendees.get() });
+        ? await callApi('memberUpdateAttendees', { memberToken: state.memberToken, bookingId: booking.id, attendeeEmails: modalAttendees.get(), attendeeNames: modalAttendees.getNames() })
+        : await callApi('adminUpdateAttendees', { sessionToken: state.adminSessionToken, bookingId: booking.id, attendeeEmails: modalAttendees.get(), attendeeNames: modalAttendees.getNames() });
+      loadContacts();
       closeAttendeeModal();
       if (asMember) {
         await loadMyBookings();
@@ -2240,6 +2766,29 @@
     const attendeeButton = event.target.closest('.admin-edit-attendees');
     if (attendeeButton && state.adminSessionToken) {
       openAttendeeModal(attendeeButton.dataset.bookingId, 'admin');
+      return;
+    }
+    const summaryButton = event.target.closest('.admin-summarize-meeting');
+    if (summaryButton && state.adminSessionToken) {
+      summaryButton.disabled = true;
+      showLoading('กำลังส่งวิดีโอให้ Gemini สรุป (วิดีโอยาวอาจใช้หลายนาที)...');
+      try {
+        const result = await callApi('adminSummarizeMeeting', { sessionToken: state.adminSessionToken, bookingId: summaryButton.dataset.bookingId });
+        const done = result.status === 'DONE';
+        showResult({
+          eyebrow: 'Meeting Summary',
+          title: done ? 'สรุปประชุมเสร็จแล้ว' : `สรุปประชุม: ${SUMMARY_STATUS_LABELS[result.status] || result.status}`,
+          message: done
+            ? `สร้างสไลด์สรุป (แนวนอน มีกราฟ) และเอกสารสรุปไว้ในโฟลเดอร์ประชุมแล้ว\n${result.slidesUrl || ''}`
+            : (result.error || 'ระบบจะทำต่อเองในรอบอัตโนมัติถัดไป (ทุก 15 นาที)')
+        });
+        Promise.allSettled([loadAdminBookings(true), loadAdminAuditLogs()]);
+      } catch (error) {
+        showResult({ eyebrow: 'Meeting Summary', title: 'สรุปประชุมไม่สำเร็จ', message: error.message });
+      } finally {
+        hideLoading();
+        summaryButton.disabled = false;
+      }
       return;
     }
     const meetButton = event.target.closest('.admin-configure-meet');
@@ -2338,6 +2887,16 @@
     button.addEventListener('click', () => {
       switchTab(button.dataset.adminSwitchTab);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // <base target="_top"> would send "#section" links to the top window (a blank Apps Script frame
+  // URL), so the admin menu scrolls inside the page instead.
+  document.querySelectorAll('.admin-subnav a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const target = document.getElementById(link.getAttribute('href').slice(1));
+      if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 

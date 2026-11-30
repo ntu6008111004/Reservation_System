@@ -68,10 +68,16 @@ var AssetDirectory = (function () {
   }
 
   function departments() {
-    var directory = tryLoad();
-    if (!directory) return [];
+    var staff;
+    try {
+      // Only the staff tab is needed here (the accounts tab was read for nothing).
+      staff = readTable(SpreadsheetApp.openById(spreadsheetId()), 'AssetStaff');
+    } catch (error) {
+      console.warn('Asset directory unavailable: ' + error.message);
+      return [];
+    }
     var seen = {};
-    return directory.staff.map(function (row) { return text(row.Department); }).filter(function (department) {
+    return staff.map(function (row) { return text(row.Department); }).filter(function (department) {
       if (!department || seen[department]) return false;
       seen[department] = true;
       return true;

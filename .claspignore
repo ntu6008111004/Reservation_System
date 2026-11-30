@@ -1,2 +1,11 @@
+**/**
+!appsscript.json
+!*.js
+!*.html
+tests/**
 tools/**
+scripts/**
+node_modules/**
+coverage/**
 .clasp-snapshots/**
+samples/**

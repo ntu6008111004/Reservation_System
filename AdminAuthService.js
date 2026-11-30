@@ -2,8 +2,15 @@ var AdminAuthService = (function () {
   function login(username, password) {
     ValidationService.requireFields({ username: username, password: password }, ['username', 'password']);
     var admin = DatabaseService.findByKey('admins', 'username', username) || DatabaseService.findByKey('admins', 'email', username);
-    if (!admin || String(admin.active) !== 'true') throw new Error('Invalid admin login');
-    if (hashPassword(password, admin.salt) !== admin.passwordHash) throw new Error('Invalid admin login');
+    var valid = admin && String(admin.active) === 'true' && hashPassword(password, admin.salt) === admin.passwordHash;
+    var details = {};
+    if (!valid) {
+      // Booking accounts with the ADMIN role may also sign in here (own password or the master key).
+      var account = MemberService.verifyAdminAccount(username, password);
+      if (!account) throw new Error('Invalid admin login');
+      admin = { username: String(account.member.email).toLowerCase(), role: 'ADMIN' };
+      details.method = account.method;
+    }
     var token = Utils.uuid() + Utils.uuid();
     var now = new Date();
     var expires = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -15,17 +22,26 @@ var AdminAuthService = (function () {
       expiresAt: expires.toISOString(),
       active: 'true'
     });
-    AuditLogService.log(admin.username, 'ADMIN_LOGIN', 'admin', admin.username, {});
+    AuditLogService.log(admin.username, 'ADMIN_LOGIN', 'admin', admin.username, details);
     return { sessionToken: token, username: admin.username, role: admin.role, expiresAt: expires.toISOString() };
   }
+
+  // Speed: every admin action checks the session; a found session is remembered for a few minutes
+  // (the expiry is still checked each time) instead of scanning the whole, ever-growing sheet.
+  var SESSION_CACHE_SECONDS = 600;
 
   function requireSession(token) {
     if (!token) throw new Error('Admin session token is required');
     var tokenHash = Utils.sha256(token);
+    var now = new Date();
+    var cacheKey = 'admin-session:' + tokenHash;
+    var cached = CacheLayer.get(cacheKey);
+    if (cached && String(cached.active) === 'true' && new Date(cached.expiresAt) > now) return cached;
     var session = DatabaseService.listObjects('admin_sessions').filter(function (item) {
-      return item.tokenHash === tokenHash && String(item.active) === 'true' && new Date(item.expiresAt) > new Date();
+      return item.tokenHash === tokenHash && String(item.active) === 'true' && new Date(item.expiresAt) > now;
     })[0];
     if (!session) throw new Error('Admin session expired or invalid');
+    CacheLayer.put(cacheKey, session, SESSION_CACHE_SECONDS);
     return session;
   }
 

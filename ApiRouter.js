@@ -20,18 +20,43 @@ function bookingRequestFor_(data) {
     input.createdBy = 'admin:' + AdminAuthService.requireSession(data.sessionToken).username;
     return input;
   }
-  throw new Error('กรุณาเข้าสู่ระบบด้วยเบอร์มือถือก่อนจองห้อง');
+  throw new Error('กรุณาเข้าสู่ระบบด้วยอีเมลและรหัสผ่านก่อนจองห้อง');
 }
+
+// The page's starting data (public settings, departments, active rooms) is kept for 10 minutes;
+// any change to rooms, settings or departments made through the system drops it at once.
+var BOOTSTRAP_CACHE_KEY = 'bootstrap:v1';
+var BOOTSTRAP_CACHE_SECONDS = 600;
+
+function bootstrapData_() {
+  // A pending one-time department change must win over starting data cached before it.
+  Utils.safeRun('departmentsMigration', DepartmentService.migrateOnce);
+  var cached =Utils.safeRun('bootstrapCacheGet', function () { return CacheLayer.get(BOOTSTRAP_CACHE_KEY); }).result;
+  if (cached) return cached;
+  var data = {
+    settings: SettingsService.publicSettings(),
+    rooms: DatabaseService.listObjects('rooms').filter(function (room) { return String(room.active) !== 'false'; })
+  };
+  Utils.safeRun('bootstrapCachePut', function () { CacheLayer.put(BOOTSTRAP_CACHE_KEY, data, BOOTSTRAP_CACHE_SECONDS); });
+  return data;
+}
+
+function invalidateBootstrapCache_() {
+  Utils.safeRun('bootstrapCacheRemove', function () { CacheLayer.remove(BOOTSTRAP_CACHE_KEY); });
+}
+
+var CLEAR_BOOKINGS_CONFIRM_TEXT = 'ล้างข้อมูลจอง';
+
+// Routine "please sign in again" answers (an old saved sign-in on every page load) are not
+// written to the audit log, which otherwise fills up with them.
+var QUIET_ERRORS = /Admin session expired|Admin session token is required|เข้าสู่ระบบด้วยอีเมลและรหัสผ่านอีกครั้ง/;
 
 function routeApi(action, data) {
   try {
     data = data || {};
     switch (action) {
       case 'bootstrap':
-        return ResponseService.success({
-          settings: SettingsService.publicSettings(),
-          rooms: DatabaseService.listObjects('rooms').filter(function (room) { return String(room.active) !== 'false'; })
-        });
+        return ResponseService.success(bootstrapData_());
       case 'health':
         // Which Google account the deployment runs as — the organizer named in every invitation.
         return ResponseService.success({
@@ -41,11 +66,18 @@ function routeApi(action, data) {
       case 'createBooking':
         return ResponseService.success(BookingService.createBooking(bookingRequestFor_(data)));
       case 'memberLogin':
-        return ResponseService.success(MemberService.login(data.phone, data.remember));
-      case 'memberRegister':
-        return ResponseService.success(MemberService.register(data, data.remember));
+        return ResponseService.success(MemberService.login(data.email, data.password, data.remember));
+      case 'memberSetPassword':
+        return ResponseService.success(MemberService.setFirstPassword(data.email, data.newPassword, data.remember));
+      case 'memberChangePassword':
+        return ResponseService.success(MemberService.changePassword(data.memberToken, data.currentPassword, data.newPassword));
       case 'memberVerify':
         return ResponseService.success(MemberService.publicProfile(MemberService.requireSession(data.memberToken)));
+      case 'contacts':
+        // Signed-in booking accounts and admins only: the list holds people's emails.
+        if (data.memberToken) MemberService.requireSession(data.memberToken);
+        else AdminAuthService.requireSession(data.sessionToken);
+        return ResponseService.success(ContactService.list());
       case 'memberLogout':
         return ResponseService.success(MemberService.logout(data.memberToken));
       case 'memberBookings':
@@ -53,7 +85,7 @@ function routeApi(action, data) {
       case 'memberCancelBooking':
         return ResponseService.success(BookingService.cancelForMember(data.bookingId, MemberService.requireSession(data.memberToken)));
       case 'memberUpdateAttendees':
-        return ResponseService.success(BookingService.updateAttendeesForMember(data.bookingId, data.attendeeEmails, MemberService.requireSession(data.memberToken)));
+        return ResponseService.success(BookingService.updateAttendeesForMember(data.bookingId, data.attendeeEmails, MemberService.requireSession(data.memberToken), data.attendeeNames));
       case 'listBookings':
         // The public page only books; booking details (Meet links, emails) are for admins.
         AdminAuthService.requireSession(data.sessionToken);
@@ -104,6 +136,7 @@ function routeApi(action, data) {
         var minutes = Number(data.meetAutoEndMinutes);
         if (isNaN(minutes) || minutes < 1) minutes = 10;
         SettingsService.set('meet_auto_end_minutes', String(minutes));
+        if (data.meetingSummaryEnabled !== undefined) SettingsService.set('meeting_summary_enabled', data.meetingSummaryEnabled ? 'true' : 'false');
         if (data.maxMeetingAttendees !== undefined) {
           SettingsService.set('max_meeting_attendees', String(SettingsService.normalizeMaxMeetingAttendees(data.maxMeetingAttendees)));
         }
@@ -136,6 +169,15 @@ function routeApi(action, data) {
         var syncResult = MeetRecordingService.syncPendingRecordings();
         AuditLogService.log(recordingSession.username, 'MEET_RECORDINGS_SYNCED', 'recording', 'pending', syncResult);
         return ResponseService.success(syncResult);
+      case 'adminMeetingSummaryStatus':
+        AdminAuthService.requireSession(data.sessionToken);
+        return ResponseService.success(MeetingSummaryService.status());
+      case 'adminSetGeminiKey':
+        var keySession = AdminAuthService.requireSession(data.sessionToken);
+        return ResponseService.success(MeetingSummaryService.setApiKey(data.apiKey, keySession.username));
+      case 'adminSummarizeMeeting':
+        var summarySession = AdminAuthService.requireSession(data.sessionToken);
+        return ResponseService.success(MeetingSummaryService.summarizeNow(data.bookingId, summarySession.username));
       case 'adminMeetAutoEndStatus':
         AdminAuthService.requireSession(data.sessionToken);
         return ResponseService.success(MeetAutoEndService.status());
@@ -149,7 +191,7 @@ function routeApi(action, data) {
         });
       case 'adminUpdateAttendees':
         var attendeeSession = AdminAuthService.requireSession(data.sessionToken);
-        return ResponseService.success(BookingService.updateAttendees(data.bookingId, data.attendeeEmails, attendeeSession.username));
+        return ResponseService.success(BookingService.updateAttendees(data.bookingId, data.attendeeEmails, attendeeSession.username, data.attendeeNames));
       case 'adminConfigureMeetAccess':
         var meetSession = AdminAuthService.requireSession(data.sessionToken);
         return ResponseService.success(BookingService.configureMeetAccess(data.bookingId, meetSession.username));
@@ -158,7 +200,34 @@ function routeApi(action, data) {
         return ResponseService.success(MeetSpaceService.authorizationDiagnostics());
       case 'adminClearBookingData':
         var clearSession = AdminAuthService.requireSession(data.sessionToken);
+        // Destructive: the admin must type the confirmation phrase (a single click is not enough).
+        if (String(data.confirmText || '').trim() !== CLEAR_BOOKINGS_CONFIRM_TEXT) throw new Error('ต้องพิมพ์ "' + CLEAR_BOOKINGS_CONFIRM_TEXT + '" เพื่อยืนยันการล้างข้อมูลจอง');
         return ResponseService.success(clearBookingDataForTesting(clearSession.username));
+      case 'adminAccounts':
+        AdminAuthService.requireSession(data.sessionToken);
+        return ResponseService.success(MemberService.listAccounts());
+      case 'adminSaveAccount':
+        var accountSession = AdminAuthService.requireSession(data.sessionToken);
+        return ResponseService.success(MemberService.saveAccount(data.account, accountSession.username));
+      case 'adminSetAccountPassword':
+        var passwordSession = AdminAuthService.requireSession(data.sessionToken);
+        return ResponseService.success(MemberService.adminSetPassword(data.memberId, data.password, passwordSession.username));
+      case 'adminRenameContact':
+        var renameSession = AdminAuthService.requireSession(data.sessionToken);
+        return ResponseService.success(ContactService.rename(data.email, data.name, renameSession.username));
+      case 'adminRemoveContact':
+        var contactSession = AdminAuthService.requireSession(data.sessionToken);
+        return ResponseService.success(ContactService.remove(data.email, contactSession.username));
+      case 'adminSetMasterKey':
+        var masterSession = AdminAuthService.requireSession(data.sessionToken);
+        var masterResult = MemberService.setMasterKey(data.masterKey);
+        AuditLogService.log(masterSession.username, 'MEMBER_MASTER_KEY_CHANGED', 'settings', 'member_master_key', { updatedAt: masterResult.updatedAt });
+        return ResponseService.success(masterResult);
+      case 'adminSetAdminKey':
+        var adminKeySession = AdminAuthService.requireSession(data.sessionToken);
+        var adminKeyResult = MemberService.setAdminKey(data.adminKey);
+        AuditLogService.log(adminKeySession.username, 'ADMIN_KEY_CHANGED', 'settings', 'admin_page_key', { updatedAt: adminKeyResult.updatedAt });
+        return ResponseService.success(adminKeyResult);
       case 'diagnostics':
         AdminAuthService.requireSession(data.sessionToken);
         return ResponseService.success(runSystemDiagnostics());
@@ -166,7 +235,10 @@ function routeApi(action, data) {
         throw new Error('Unknown API action: ' + action);
     }
   } catch (error) {
-    AuditLogService.log('SYSTEM', 'API_ERROR', 'api', action || 'unknown', { message: error.message });
+    if (!QUIET_ERRORS.test(String(error && error.message || ''))) {
+      // (no request data is logged, so a pasted API key never reaches the audit log)
+      AuditLogService.log('SYSTEM', 'API_ERROR', 'api', action || 'unknown', { message: error.message });
+    }
     return ResponseService.error(error);
   }
 }

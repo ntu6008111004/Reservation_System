@@ -1,5 +1,5 @@
 var AttendeeService = (function () {
-  var MIN_COHOST_MESSAGE = 'กรุณาใส่อีเมลอย่างน้อย 1 คน (ใส่อีเมลตัวเองก็ได้) เพื่อให้มีคนเปิดห้องและอัดวิดีโอการประชุมได้';
+  var MIN_COHOST_MESSAGE = 'กรุณาใส่อีเมลอย่างน้อย 1 คน (ใส่อีเมลตัวเองก็ได้) เพื่อให้มีคนเปิดห้องและบันทึกวิดีโอการประชุมอัตโนมัติได้';
 
   function parse(value) {
     var items = Array.isArray(value) ? value : [value];

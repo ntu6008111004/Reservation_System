@@ -40,7 +40,7 @@ function setupDatabase() {
   setupScriptProperties();
   createSpreadsheetIfMissing();
   Object.keys(DatabaseService.SHEETS).forEach(function (name) {
-    DatabaseService.ensureSheet(name);
+    DatabaseService.ensureSheet(name, true);
   });
   seedSettings();
   seedRooms();
@@ -66,9 +66,12 @@ function seedSettings() {
   SettingsService.setDefault('meet_cohosts_enabled', 'true');
   SettingsService.setDefault('meet_recordings_folder_id', '');
   SettingsService.setDefault('meet_recordings_admin_only', 'false');
-  SettingsService.setDefault('extra_departments', '["ผู้บริหาร"]');
+  SettingsService.setDefault('extra_departments', '["บริหารสำนักงาน","บัญชีค่าใช้จ่าย/เจ้าหนี้","บัญชีรายได้/ลูกหนี้"]');
   SettingsService.setDefault('meet_auto_end_enabled', 'true');
   SettingsService.setDefault('meet_auto_end_minutes', '10');
+  SettingsService.setDefault('meeting_summary_enabled', 'false');
+  SettingsService.setDefault('meeting_summary_model', MeetingSummaryService.DEFAULT_MODEL);
+  SettingsService.setDefault('meeting_summary_fallback_model', MeetingSummaryService.DEFAULT_FALLBACK_MODEL);
 }
 
 // Run once from the Apps Script editor while signed in as the Google Workspace account that
@@ -182,7 +185,7 @@ function seedRooms() {
 function verifyDatabaseSchema() {
   var report = {};
   Object.keys(DatabaseService.SHEETS).forEach(function (name) {
-    var sheet = DatabaseService.ensureSheet(name);
+    var sheet = DatabaseService.ensureSheet(name, true);
     var actual = sheet.getRange(1, 1, 1, DatabaseService.headers(name).length).getValues()[0];
     report[name] = JSON.stringify(actual) === JSON.stringify(DatabaseService.headers(name));
   });
@@ -193,7 +196,7 @@ function verifyDatabaseSchema() {
 
 function repairDatabaseSchema() {
   Object.keys(DatabaseService.SHEETS).forEach(function (name) {
-    DatabaseService.ensureSheet(name);
+    DatabaseService.ensureSheet(name, true);
   });
   return verifyDatabaseSchema();
 }
@@ -201,11 +204,22 @@ function repairDatabaseSchema() {
 function clearBookingDataForTesting(actor) {
   setupDatabase();
   var bookings = DatabaseService.listObjects('bookings');
+  // A copy of the bookings sheet is kept first, so a mistaken clear can be undone by hand.
+  var backup = Utils.safeRun('backupBookings', function () {
+    var source = DatabaseService.ensureSheet('bookings');
+    var copy = source.copyTo(DatabaseService.spreadsheet());
+    copy.setName('backup_bookings_' + Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyyMMdd_HHmmss'));
+    return copy.getName();
+  });
+  if (bookings.length && !backup.ok) throw new Error('สำรองข้อมูลจองไม่สำเร็จ จึงยังไม่ล้างข้อมูล: ' + backup.error);
+  var now = new Date();
+  // Only meetings still to come are removed from Calendar (in the calendar that holds them);
+  // past ones stay, so people do not get cancellation emails for meetings that already happened.
   var calendarCleanup = bookings
-    .filter(function (booking) { return booking.calendarEventId; })
+    .filter(function (booking) { return booking.calendarEventId && booking.status !== 'CANCELLED' && new Date(booking.endTime) > now; })
     .map(function (booking) {
       return Utils.safeRun('deleteCalendarEvent:' + booking.id, function () {
-        return CalendarService.deleteEvent(booking.calendarEventId);
+        return CalendarService.deleteEvent(booking.calendarEventId, CalendarService.calendarIdFor(booking));
       });
     });
   var clearedBookings = DatabaseService.clearObjects('bookings');
@@ -213,9 +227,12 @@ function clearBookingDataForTesting(actor) {
   AuditLogService.log(actor || 'SYSTEM', 'BOOKING_DATA_CLEARED', 'maintenance', 'clearBookingDataForTesting', {
     bookings: clearedBookings.clearedRows,
     bookingIndex: clearedIndex.clearedRows,
+    backupSheet: backup.ok ? backup.result : '',
     calendarCleanup: calendarCleanup
   });
+  Utils.safeRun('invalidateAutoEndPlan', MeetAutoEndService.invalidatePlan);
   return {
+    backupSheet: backup.ok ? backup.result : '',
     status: 'cleared',
     bookings: clearedBookings.clearedRows,
     bookingIndex: clearedIndex.clearedRows,

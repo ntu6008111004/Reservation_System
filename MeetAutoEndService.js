@@ -75,10 +75,17 @@ var MeetAutoEndService = (function () {
     return page.nextPageToken ? count + 1 : count;
   }
 
+  // Only the auto-end fields are written (never the whole booking read earlier), so a cancel or
+  // attendee change made meanwhile is never overwritten.
   function save(booking, fields) {
-    Object.keys(fields).forEach(function (key) { booking[key] = fields[key]; });
+    var update = { id: booking.id, conferenceRecordName: booking.conferenceRecordName, meetingSpaceId: booking.meetingSpaceId };
+    Object.keys(fields).forEach(function (key) {
+      booking[key] = fields[key];
+      update[key] = fields[key];
+    });
     booking.updatedAt = Utils.nowIso();
-    DatabaseService.upsertByKey('bookings', 'id', booking.id, booking);
+    update.updatedAt = booking.updatedAt;
+    DatabaseService.upsertByKey('bookings', 'id', booking.id, update);
   }
 
   function clearTimer(booking) {

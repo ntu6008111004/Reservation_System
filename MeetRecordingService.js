@@ -113,24 +113,50 @@ var MeetRecordingService = (function () {
     return companions;
   }
 
-  function fileAway(file, name, targetFolder, admins, coHosts) {
+  // The files sit in the meeting's folder; when recordings are shared, they inherit the folder's
+  // viewers (see shareMeetingFolder) instead of each file being shared on its own.
+  function fileAway(file, name, targetFolder, admins) {
     file.setName(name);
     file.moveTo(targetFolder);
-    if (SettingsService.getBoolean('meet_recordings_admin_only', true)) return { removedAccess: restrictToAdmins(file, admins), sharedWith: [], shareFailed: [] };
-    return Object.assign({ removedAccess: [] }, shareWithCoHosts(file, coHosts));
+    if (SettingsService.getBoolean('meet_recordings_admin_only', true)) return { removedAccess: restrictToAdmins(file, admins) };
+    return { removedAccess: [] };
   }
 
-  // The requester and the co-hosts named in the booking (often personal Gmail accounts) become
-  // editors, so they can open, download and share the files themselves. Sharing outside the
-  // Workspace domain must be allowed in the Admin console (Drive and Docs → Sharing settings).
-  function shareWithCoHosts(file, coHosts) {
+  // The person who booked and the co-hosts named in the booking (often personal Gmail accounts) can
+  // view and download everything in the meeting's folder, but cannot delete or move the files (the
+  // owner's choice). Sharing outside the Workspace domain must be allowed in the Admin console.
+  function shareMeetingFolder(meetingFolder, coHosts) {
     var report = { sharedWith: [], shareFailed: [] };
+    if (SettingsService.getBoolean('meet_recordings_admin_only', true)) return report;
     coHosts.forEach(function (email) {
-      var done = Utils.safeRun('shareRecording', function () { return file.addEditor(email); });
+      var done = Utils.safeRun('shareMeetingFolder', function () { return meetingFolder.addViewer(email); });
       if (done.ok) report.sharedWith.push(email);
       else report.shareFailed.push(email + ' (' + done.error + ')');
     });
     return report;
+  }
+
+  // One folder per meeting inside its department folder, named like the files ("Meet ddMMyyyy - <title>").
+  // Kept on the booking, so later recordings of the same meeting go into the same folder.
+  function meetingFolder(departmentFolder, booking) {
+    if (booking.recordingFolderId) {
+      var opened = Utils.safeRun('openMeetingFolder', function () { return DriveApp.getFolderById(booking.recordingFolderId); });
+      if (opened.ok && opened.result) return opened.result;
+    }
+    return departmentFolder.createFolder(baseName(booking));
+  }
+
+  // The meeting's folder for files made by the system (the meeting summary), created like the
+  // recordings' one and shared the same way; remembered on the booking.
+  function meetingFolderFor(booking) {
+    var root = folder();
+    var target = meetingFolder(departmentFolder(root, booking.department, {}), booking);
+    if (String(booking.recordingFolderId || '') !== target.getId()) {
+      shareMeetingFolder(target, bookingCoHosts(booking));
+      booking.recordingFolderId = target.getId();
+      DatabaseService.upsertByKey('bookings', 'id', booking.id, { id: booking.id, recordingFolderId: booking.recordingFolderId, updatedAt: Utils.nowIso() });
+    }
+    return target;
   }
 
   function bookingCoHosts(booking) {
@@ -177,7 +203,7 @@ var MeetRecordingService = (function () {
 
   // One sub-folder per department inside the recordings folder ("ฝ่ายบัญชี", "ไม่ระบุฝ่าย", …), created on first use.
   function departmentFolder(root, department, known) {
-    var name = DepartmentService.label(department);
+    var name = DepartmentService.folderName(department);
     if (!known[name]) {
       var existing = root.getFoldersByName(name);
       known[name] = existing.hasNext() ? existing.next() : root.createFolder(name);
@@ -196,14 +222,15 @@ var MeetRecordingService = (function () {
     });
     if (!ready.length) return { pending: true, bookingId: booking.id, reason: done.length ? 'no_new_recording' : 'recording_file_not_ready' };
 
-    var targetFolder = departmentFolder(rootFolder, booking.department, knownFolders);
+    var targetFolder = meetingFolder(departmentFolder(rootFolder, booking.department, knownFolders), booking);
     var coHosts = bookingCoHosts(booking);
+    var sharing = shareMeetingFolder(targetFolder, coHosts);
     var organized = ready.map(function (fileId) {
       var file = DriveApp.getFileById(fileId);
       var companions = companionFiles(file, ready.concat(done));
-      var access = fileAway(file, recordingName(booking, file.getName(), done.length + 1), targetFolder, admins, coHosts);
+      var access = fileAway(file, recordingName(booking, file.getName(), done.length + 1), targetFolder, admins);
       var companionNames = companions.map(function (companion) {
-        fileAway(companion, companionName(booking, companion.getName()), targetFolder, admins, coHosts);
+        fileAway(companion, companionName(booking, companion.getName()), targetFolder, admins);
         return companion.getName();
       });
       done.push(fileId);
@@ -213,17 +240,28 @@ var MeetRecordingService = (function () {
         fileName: file.getName(),
         folderName: targetFolder.getName(),
         companionFiles: companionNames,
+        folderUrl: targetFolder.getUrl(),
         removedAccess: access.removedAccess,
-        sharedWith: access.sharedWith,
-        shareFailed: access.shareFailed
+        sharedWith: sharing.sharedWith,
+        shareFailed: sharing.shareFailed
       });
-      return { fileId: fileId, fileName: file.getName(), folderName: targetFolder.getName(), url: file.getUrl(), companionFiles: companionNames, removedAccess: access.removedAccess, sharedWith: access.sharedWith, shareFailed: access.shareFailed };
+      return { fileId: fileId, fileName: file.getName(), folderName: targetFolder.getName(), folderUrl: targetFolder.getUrl(), url: file.getUrl(), companionFiles: companionNames, removedAccess: access.removedAccess, sharedWith: sharing.sharedWith, shareFailed: sharing.shareFailed };
     });
     booking.recordingFileId = done.join(',');
+    booking.recordingFolderId = targetFolder.getId();
     booking.recordingUrl = booking.recordingUrl || organized[0].url;
     booking.recordingSyncedAt = Utils.nowIso();
     booking.updatedAt = booking.recordingSyncedAt;
-    DatabaseService.upsertByKey('bookings', 'id', booking.id, booking);
+    // Only the recording fields: this run may take minutes, and the booking may be cancelled or
+    // edited meanwhile — writing the whole (old) booking back would undo that change.
+    DatabaseService.upsertByKey('bookings', 'id', booking.id, {
+      id: booking.id,
+      recordingFileId: booking.recordingFileId,
+      recordingFolderId: booking.recordingFolderId,
+      recordingUrl: booking.recordingUrl,
+      recordingSyncedAt: booking.recordingSyncedAt,
+      updatedAt: booking.updatedAt
+    });
     return { synced: true, bookingId: booking.id, files: organized };
   }
 
@@ -275,11 +313,17 @@ var MeetRecordingService = (function () {
     adoptSharedFolder: adoptSharedFolder,
     folderStatus: folderStatus,
     recordingName: recordingName,
+    meetingFolderFor: meetingFolderFor,
     syncPendingRecordings: syncPendingRecordings,
     status: status
   };
 })();
 
 function syncMeetRecordings() {
-  return SystemAccountService.retireTriggerIfForeign('syncMeetRecordings') || MeetRecordingService.syncPendingRecordings();
+  var retired = SystemAccountService.retireTriggerIfForeign('syncMeetRecordings');
+  if (retired) return retired;
+  var recordings = MeetRecordingService.syncPendingRecordings();
+  // Then the meeting summaries (off unless enabled); a failure there never stops the recordings.
+  recordings.summaries = Utils.safeRun('meetingSummaries', MeetingSummaryService.processPending);
+  return recordings;
 }

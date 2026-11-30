@@ -23,7 +23,7 @@ var CalendarService = (function () {
   function eventResource(input) {
     return {
       summary: input.title,
-      description: 'Reservation booking ID: ' + input.id + '\n' + (input.notes || ''),
+      description: 'Reservation booking ID: ' + input.id + '\n' + (input.priorityLabel ? 'ระดับความสำคัญ: ' + input.priorityLabel + '\n' : '') + (input.notes || ''),
       start: { dateTime: input.startTime.toISOString(), timeZone: 'Asia/Bangkok' },
       end: { dateTime: input.endTime.toISOString(), timeZone: 'Asia/Bangkok' },
       attendees: AttendeeService.calendarAttendees(SettingsService.ownerEmail(), input.requesterEmail, input.attendeeEmails),

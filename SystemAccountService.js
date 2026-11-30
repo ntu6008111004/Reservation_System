@@ -53,7 +53,9 @@ var SystemAccountService = (function () {
   // Until then — and as an instant fallback — Calendar creates the rooms as before.
   function isActiveHere() {
     var expected = configured();
-    return !!expected && current() === expected;
+    // Speed: the account this runs as is remembered per account (user properties), saving one
+    // Calendar API call on every online booking.
+    return !!expected && currentCached() === expected;
   }
 
   // Bookings the system account can manage: made by this version (calendarId stored) and, once a

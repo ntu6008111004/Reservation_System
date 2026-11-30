@@ -24,12 +24,27 @@ function doGet() {
   var moved = movedToUrl();
   if (moved) return movedPage(moved);
   setupScriptProperties();
-  return HtmlService.createTemplateFromFile('Index')
+  var template = HtmlService.createTemplateFromFile('Index');
+  template.bootstrapJson = initialBootstrapJson_();
+  return template
     .evaluate()
     .setTitle('Reservation System')
     // Apps Script ignores <meta> tags written in the HTML file; without this, phones show the desktop layout zoomed out.
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// Speed: the page's starting data (rooms, departments, settings) is sent with the page itself,
+// saving one round trip. Escaped for a <script> block; on any failure the page asks for it as before.
+function initialBootstrapJson_() {
+  try {
+    return JSON.stringify(routeApi('bootstrap', {}))
+      .replace(/</g, '\\u003c')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+  } catch (error) {
+    return 'null';
+  }
 }
 
 function doPost(e) {

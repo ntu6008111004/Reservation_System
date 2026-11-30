@@ -16,7 +16,7 @@
         <div>
           <p class="eyebrow">Reservation System</p>
           <h1>ระบบจองห้องประชุม</h1>
-          <p class="lead">เข้าสู่ระบบด้วยเบอร์มือถือ แล้วจองห้องประชุม ประชุมออนไลน์ (Google Meet) หรือประชุมนอกสถานที่ และดูรายการจองของคุณได้จากหน้าเดียว</p>
+          <p class="lead">เข้าสู่ระบบด้วยอีเมลและรหัสผ่าน แล้วจองห้องประชุม ประชุมออนไลน์ (Google Meet) หรือประชุมนอกสถานที่ และดูรายการจองของคุณได้จากหน้าเดียว</p>
         </div>
         <div class="hero-status">
           <span class="status-dot"></span>
@@ -39,56 +39,80 @@
         <div>
           <span class="member-bar-label">จองในนาม</span>
           <strong id="memberBarName"></strong>
-          <span id="memberBarPhone" class="muted"></span>
+          <span id="memberBarEmail" class="muted"></span>
         </div>
-        <button type="button" class="secondary" id="memberLogoutButton">ออกจากระบบ</button>
+        <div class="member-bar-actions">
+          <button type="button" class="secondary" id="memberChangePasswordButton">เปลี่ยนรหัสผ่าน</button>
+          <button type="button" class="secondary" id="memberLogoutButton">ออกจากระบบ</button>
+        </div>
+      </section>
+
+      <section id="memberPasswordPanel" class="panel member-gate" hidden>
+        <p class="eyebrow">Password</p>
+        <h2>เปลี่ยนรหัสผ่าน</h2>
+        <form id="memberPasswordForm" class="booking-form" novalidate>
+          <div class="field">
+            <label for="memberCurrentPassword" class="required">รหัสผ่านเดิม</label>
+            <input id="memberCurrentPassword" type="password" autocomplete="current-password">
+          </div>
+          <div class="field">
+            <label for="memberNewPasswordInput" class="required">รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)</label>
+            <input id="memberNewPasswordInput" type="password" autocomplete="new-password">
+          </div>
+          <div class="field">
+            <label for="memberNewPasswordConfirm" class="required">พิมพ์รหัสผ่านใหม่อีกครั้ง</label>
+            <input id="memberNewPasswordConfirm" type="password" autocomplete="new-password">
+          </div>
+          <div class="form-actions full">
+            <button type="button" class="secondary" id="memberPasswordCancelButton">ยกเลิก</button>
+            <button type="submit" id="memberPasswordSaveButton">บันทึกรหัสผ่านใหม่</button>
+          </div>
+        </form>
       </section>
 
       <section id="memberGate" class="panel member-gate" hidden>
-        <div id="memberLoginStep">
+        <form id="memberLoginStep" novalidate>
           <p class="eyebrow">Sign in</p>
-          <h2>เข้าสู่ระบบด้วยเบอร์มือถือ</h2>
-          <p class="helper-text">ใช้เบอร์มือถือของคุณ พนักงานที่มีรายชื่อในระบบทรัพย์สินเข้าได้ทันที ถ้ายังไม่มีรายชื่อระบบจะให้ลงทะเบียนครั้งแรกครั้งเดียว</p>
-          <div class="member-login-row">
+          <h2>เข้าสู่ระบบเพื่อจองห้อง</h2>
+          <p class="helper-text">ใช้อีเมลและรหัสผ่านของคุณ (เฉพาะบัญชีที่ได้รับสิทธิ์จองห้อง) — เข้าครั้งแรกระบบจะให้ตั้งรหัสผ่านเอง</p>
+          <div class="booking-form">
             <div class="field">
-              <label for="memberPhoneInput" class="required">เบอร์มือถือ</label>
-              <input id="memberPhoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx">
+              <label for="memberEmailInput" class="required">อีเมล</label>
+              <input id="memberEmailInput" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com">
             </div>
-            <button type="button" id="memberLoginButton">เข้าสู่ระบบ</button>
+            <div class="field">
+              <label for="memberPasswordInput">รหัสผ่าน</label>
+              <input id="memberPasswordInput" type="password" autocomplete="current-password" placeholder="เข้าครั้งแรกเว้นว่างได้">
+            </div>
+            <div class="form-actions full">
+              <button type="submit" id="memberLoginButton">เข้าสู่ระบบ</button>
+            </div>
           </div>
           <label class="remember-row">
             <input id="memberRememberToggle" type="checkbox" checked>
-            <span>จดจำการเข้าสู่ระบบในเครื่องนี้ 30 วัน (ไม่ต้องกรอกเบอร์ซ้ำ)</span>
+            <span>จดจำการเข้าสู่ระบบในเครื่องนี้ 30 วัน</span>
           </label>
-        </div>
-        <div id="memberRegisterStep" hidden>
-          <p class="eyebrow">Register</p>
-          <h2>ลงทะเบียนครั้งแรก</h2>
-          <p class="helper-text">ยังไม่พบเบอร์ <strong id="memberRegisterPhone"></strong> ในระบบ กรอกข้อมูลครั้งเดียว ครั้งต่อไปกรอกแค่เบอร์</p>
+          <p class="helper-text">ลืมรหัสผ่าน? ติดต่อผู้ดูแลระบบ (ฝ่าย IT) ให้ตั้งรหัสใหม่</p>
+        </form>
+        <form id="memberSetPasswordStep" novalidate hidden>
+          <p class="eyebrow">First sign in</p>
+          <h2>ตั้งรหัสผ่านครั้งแรก</h2>
+          <p class="helper-text">สวัสดี <strong id="memberSetPasswordName"></strong> (<span id="memberSetPasswordEmail"></span>) — ตั้งรหัสผ่านของคุณเอง ครั้งต่อไปใช้อีเมลกับรหัสนี้เข้าสู่ระบบ</p>
           <div class="booking-form">
             <div class="field">
-              <label for="memberFullName" class="required">ชื่อ-นามสกุล</label>
-              <input id="memberFullName" autocomplete="name" placeholder="ชื่อ-นามสกุล">
+              <label for="memberFirstPassword" class="required">รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)</label>
+              <input id="memberFirstPassword" type="password" autocomplete="new-password">
             </div>
             <div class="field">
-              <label for="memberNickName">ชื่อเล่น</label>
-              <input id="memberNickName" placeholder="ชื่อเล่น">
-            </div>
-            <div class="field">
-              <label for="memberDepartment">ฝ่าย</label>
-              <input id="memberDepartment" list="memberDepartmentOptions" placeholder="เลือกหรือพิมพ์ฝ่าย">
-              <datalist id="memberDepartmentOptions"></datalist>
-            </div>
-            <div class="field">
-              <label for="memberEmail">อีเมล <span class="optional-tag">(ใช้รับคำเชิญประชุมออนไลน์)</span></label>
-              <input id="memberEmail" type="email" autocomplete="email" placeholder="name@company.com">
+              <label for="memberFirstPasswordConfirm" class="required">พิมพ์รหัสผ่านอีกครั้ง</label>
+              <input id="memberFirstPasswordConfirm" type="password" autocomplete="new-password">
             </div>
             <div class="form-actions full">
-              <button type="button" class="secondary" id="memberChangePhoneButton">เปลี่ยนเบอร์</button>
-              <button type="button" id="memberRegisterButton">ลงทะเบียนและเข้าสู่ระบบ</button>
+              <button type="button" class="secondary" id="memberBackToLoginButton">กลับ</button>
+              <button type="submit" id="memberSetPasswordButton">ตั้งรหัสผ่านและเข้าสู่ระบบ</button>
             </div>
           </div>
-        </div>
+        </form>
       </section>
 
       <section id="tab-booking" class="tab-view active">
@@ -137,6 +161,40 @@
               </div>
 
               <div class="field full">
+                <label class="required" id="priorityLabel">ระดับความสำคัญ</label>
+              </div>
+              <div class="priority-toggle full" role="radiogroup" aria-labelledby="priorityLabel">
+                <label class="priority-urgent">
+                  <input type="radio" name="priority" value="URGENT" required>
+                  <span>
+                    <strong>ด่วนมาก / เรื่องฉุกเฉิน (Urgent)</strong>
+                    <small>มีปัญหาใหญ่เกิดขึ้น ต้องคุยและแก้ปัญหาเดี๋ยวนี้ เลี่ยงไม่ได้</small>
+                  </span>
+                </label>
+                <label class="priority-high">
+                  <input type="radio" name="priority" value="HIGH">
+                  <span>
+                    <strong>สำคัญมาก (High)</strong>
+                    <small>เรื่องใหญ่ มีผลกระทบเยอะ เช่น ฟันธงโปรเจกต์ อนุมัติงบ หรือเรื่องที่ใกล้ถึงกำหนดส่ง</small>
+                  </span>
+                </label>
+                <label class="priority-normal">
+                  <input type="radio" name="priority" value="NORMAL">
+                  <span>
+                    <strong>ปกติ (Normal)</strong>
+                    <small>นัดคุยงานทั่วไป เช่น อัปเดตงานประจำสัปดาห์ คุยความคืบหน้าระหว่างทีม</small>
+                  </span>
+                </label>
+                <label class="priority-low">
+                  <input type="radio" name="priority" value="LOW">
+                  <span>
+                    <strong>ไม่รีบ / เข้าไม่เข้าก็ได้ (Low)</strong>
+                    <small>ประชุมแชร์ไอเดีย คุยแลกเปลี่ยนความรู้ หรือนัดฟังเพื่อทราบข้อมูลเฉย ๆ</small>
+                  </span>
+                </label>
+              </div>
+
+              <div class="field full">
                 <label for="title" class="required">หัวข้อประชุม</label>
                 <input id="title" name="title" placeholder="เช่น ประชุมวางแผนรายสัปดาห์" required>
               </div>
@@ -147,7 +205,7 @@
               </div>
 
               <div class="field">
-                <label for="requesterEmail">อีเมลผู้จอง</label>
+                <label for="requesterEmail" id="requesterEmailLabel">อีเมลผู้จอง <span class="optional-tag" id="requesterEmailNote" hidden>(ประชุมออนไลน์ต้องใส่ — ใช้แชร์โฟลเดอร์วิดีโอ)</span></label>
                 <input id="requesterEmail" name="requesterEmail" type="email" placeholder="name@company.com">
               </div>
 
@@ -162,18 +220,19 @@
               <div class="field full conditional-field attendee-field" id="attendeeField" hidden>
                 <label for="attendeeInput" class="required">อีเมลคนดูแลห้องประชุม (ผู้ร่วมจัด) <span class="optional-tag">ใส่อย่างน้อย 1 คน</span></label>
                 <div class="attendee-entry">
-                  <input id="attendeeInput" type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="เช่น somchai@gmail.com" aria-describedby="attendeeHint attendeeCounter">
+                  <input id="attendeeInput" type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์ชื่อหรืออีเมล เช่น somchai@gmail.com" list="contactOptions" aria-describedby="attendeeHint attendeeCounter">
                   <button type="button" class="secondary" id="attendeeAddButton">+ เพิ่มอีเมล</button>
                 </div>
                 <small id="attendeeError" class="field-error" role="alert" hidden></small>
+                <div id="attendeeRecent" class="contact-recent" hidden></div>
                 <ul id="attendeeList" class="attendee-list" aria-label="รายชื่อผู้ร่วมจัด"></ul>
                 <small id="attendeeCounter" class="field-hint attendee-counter" aria-live="polite">ยังไม่ได้ใส่อีเมล</small>
                 <small id="attendeeHint" class="field-hint">ใส่อีเมล Gmail ของคนที่จะเข้าประชุมแน่ ๆ <strong>อย่างน้อย 1 คน</strong> (ใส่อีเมลตัวเองก็ได้ สูงสุด 24 คน) • ต้องเข้า Google Meet ด้วยอีเมลเดียวกับที่ใส่ไว้</small>
                 <div class="cohost-tip" role="note">
                   <strong>💡 รู้ไว้สักนิด</strong>
                   <ul>
-                    <li><b>คนดูแลห้อง (ผู้ร่วมจัด)</b> คือคนที่ใส่อีเมลในช่องนี้ จะได้อีเมลเชิญ พอเข้าห้อง<b>ระบบอัดวิดีโอให้เอง</b> กดหยุดหรือเริ่มอัดได้ และเปิดดูไฟล์ย้อนหลังได้</li>
-                    <li><b>คนเข้าประชุมทั่วไป</b> ไม่ต้องใส่อีเมล แค่ส่งลิงก์ Meet ให้ กดแล้วเข้าได้ทันที แต่อัดวิดีโอเองไม่ได้</li>
+                    <li><b>คนดูแลห้อง (ผู้ร่วมจัด)</b> คือคนที่ใส่อีเมลในช่องนี้ จะได้อีเมลเชิญ พอเข้าห้อง<b>ระบบบันทึกวิดีโออัตโนมัติ</b> กดหยุดหรือเริ่มบันทึกได้ และเปิดดูไฟล์ย้อนหลังได้</li>
+                    <li><b>คนเข้าประชุมทั่วไป</b> ไม่ต้องใส่อีเมล แค่ส่งลิงก์ Meet ให้ กดแล้วเข้าได้ทันที แต่กดบันทึกวิดีโอเองไม่ได้</li>
                     <li>ถ้า<b>ไม่มีคนดูแลห้องเข้าประชุมเลย จะไม่มีวิดีโอบันทึก</b></li>
                   </ul>
                 </div>
@@ -470,6 +529,8 @@
               <a href="#adminDashboardPanel">Dashboard</a>
               <a href="#adminBookingsPanel">รายการจอง</a>
               <a href="#adminRoomsPanel">ทรัพยากร</a>
+              <a href="#adminAccountsPanel">บัญชีผู้ใช้ / รหัสผ่าน</a>
+              <a href="#adminContactsPanel">รายชื่อที่เคยเชิญ</a>
               <a href="#adminFeatureSettingsPanel">ตั้งค่าฟีเจอร์</a>
               <a href="#adminMeetAutoEndPanel">Auto End Monitoring</a>
               <a href="#adminAuditPanel">Audit Log</a>
@@ -536,6 +597,124 @@
             <div id="adminRoomsGrid" class="admin-resource-grid"></div>
           </section>
 
+          <section id="adminAccountsPanel" class="panel" data-admin-only hidden>
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Booking Accounts</p>
+                <h2>บัญชีที่มีสิทธิ์จองห้อง</h2>
+              </div>
+              <button type="button" id="adminAccountsButton" disabled>โหลดบัญชี</button>
+            </div>
+            <p class="helper-text">จองห้องได้เฉพาะบัญชีในรายการนี้ (เข้าด้วยอีเมล + รหัสผ่าน) • บัญชีที่ยังไม่มีรหัส เจ้าของตั้งเองตอนเข้าครั้งแรก • "ล้างรหัส" = ให้เจ้าของตั้งใหม่ตอนเข้าครั้งหน้า • บทบาท "ผู้ดูแล" เข้าหน้าผู้ดูแลด้วยรหัสของตัวเองหรือรหัสผู้ดูแลได้</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ชื่อ / ตำแหน่ง</th>
+                    <th>อีเมล (ID)</th>
+                    <th>บทบาท</th>
+                    <th>รหัสผ่าน</th>
+                    <th>สถานะ</th>
+                    <th>จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="adminAccountsTableBody"></tbody>
+              </table>
+            </div>
+            <form id="accountForm" class="booking-form account-form" novalidate>
+              <input type="hidden" id="accountIdInput">
+              <div class="field full">
+                <strong id="accountFormTitle">เพิ่มบัญชีใหม่</strong>
+              </div>
+              <div class="field">
+                <label for="accountEmailInput" class="required">อีเมล (ใช้เป็น ID เข้าระบบ)</label>
+                <input id="accountEmailInput" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com">
+              </div>
+              <div class="field">
+                <label for="accountFullNameInput" class="required">ชื่อ-นามสกุล</label>
+                <input id="accountFullNameInput" autocomplete="off" maxlength="150">
+              </div>
+              <div class="field">
+                <label for="accountNickNameInput">ชื่อเล่น</label>
+                <input id="accountNickNameInput" autocomplete="off" maxlength="80">
+              </div>
+              <div class="field">
+                <label for="accountPositionInput">ตำแหน่ง</label>
+                <input id="accountPositionInput" autocomplete="off" maxlength="120">
+              </div>
+              <div class="field">
+                <label for="accountPhoneInput">เบอร์โทร</label>
+                <input id="accountPhoneInput" type="tel" autocomplete="off" maxlength="30">
+              </div>
+              <div class="field">
+                <label for="accountRoleSelect">บทบาท</label>
+                <select id="accountRoleSelect">
+                  <option value="USER">ผู้จอง</option>
+                  <option value="ADMIN">ผู้ดูแล</option>
+                </select>
+              </div>
+              <label class="remember-row full">
+                <input id="accountActiveToggle" type="checkbox" checked>
+                <span>เปิดใช้งาน (ปิด = บัญชีนี้จองไม่ได้และถูกออกจากระบบทันที)</span>
+              </label>
+              <div class="form-actions full">
+                <button type="button" class="secondary" id="accountFormResetButton">ล้างฟอร์ม / เพิ่มใหม่</button>
+                <button type="submit" id="accountSaveButton" disabled>บันทึกบัญชี</button>
+              </div>
+              <div class="field full" id="accountPasswordField" hidden>
+                <label for="accountPasswordInput">ตั้งรหัสผ่านให้บัญชีนี้ (อย่างน้อย 6 ตัว)</label>
+                <div class="inline-field">
+                  <input id="accountPasswordInput" type="password" autocomplete="new-password" placeholder="รหัสผ่านใหม่">
+                  <button type="button" class="secondary" id="accountPasswordSaveButton">ตั้งรหัสผ่านนี้</button>
+                  <button type="button" class="secondary" id="accountPasswordClearButton">ล้างรหัส (ให้เจ้าของตั้งเอง)</button>
+                </div>
+                <small class="field-hint">เปลี่ยนรหัสแล้ว เครื่องที่เข้าระบบบัญชีนี้ค้างไว้จะถูกออกจากระบบ</small>
+              </div>
+            </form>
+            <div class="field full master-key-field">
+              <label for="masterKeyInput">เปลี่ยนรหัสมาสเตอร์คีย์ (เข้าได้ทุกบัญชีจองห้อง — ไม่ใช้กับหน้าผู้ดูแล)</label>
+              <div class="inline-field">
+                <input id="masterKeyInput" type="password" autocomplete="new-password" placeholder="รหัสมาสเตอร์คีย์ใหม่ อย่างน้อย 6 ตัว">
+                <button type="button" class="secondary" id="masterKeySaveButton" disabled>เปลี่ยนมาสเตอร์คีย์</button>
+              </div>
+              <small class="field-hint">ระบบเก็บเฉพาะค่าที่เข้ารหัสแล้ว ดูย้อนหลังไม่ได้ — จดไว้ในที่ปลอดภัย</small>
+            </div>
+            <div class="field full master-key-field">
+              <label for="adminKeyInput">เปลี่ยนรหัสผู้ดูแล (ใช้เข้าหน้าผู้ดูแล เฉพาะบัญชีบทบาทผู้ดูแล)</label>
+              <div class="inline-field">
+                <input id="adminKeyInput" type="password" autocomplete="new-password" placeholder="รหัสผู้ดูแลใหม่ อย่างน้อย 6 ตัว">
+                <button type="button" class="secondary" id="adminKeySaveButton" disabled>เปลี่ยนรหัสผู้ดูแล</button>
+              </div>
+              <small class="field-hint">ใครรู้รหัสนี้ใช้บัญชีผู้ดูแลเข้าหน้านี้ได้ (ล้างข้อมูลจอง/ตั้งรหัสคนอื่นได้) — เปลี่ยนแล้วรหัสเดิมใช้ไม่ได้ทันที</small>
+            </div>
+            <p id="adminAccountsState" class="feature-settings-state" aria-live="polite"></p>
+          </section>
+
+          <section id="adminContactsPanel" class="panel" data-admin-only hidden>
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Contacts</p>
+                <h2>รายชื่อที่เคยเชิญเข้าประชุม</h2>
+              </div>
+              <button type="button" id="adminContactsButton" disabled>โหลดรายชื่อ</button>
+            </div>
+            <p class="helper-text">ระบบเก็บอีเมลที่เคยใส่เป็นผู้ร่วมจัดให้ทุกบัญชีเลือกใช้ซ้ำ (ไม่ซ้ำกัน) • แก้ชื่อที่แสดงหรือลบอีเมลที่ไม่ใช้แล้วได้ที่นี่ • บัญชีจองห้องแสดงชื่อจากบัญชีให้เอง</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ชื่อ</th>
+                    <th>อีเมล</th>
+                    <th>ใช้ล่าสุด</th>
+                    <th>จำนวนครั้ง</th>
+                    <th>จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="adminContactsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
           <section id="adminFeatureSettingsPanel" class="panel" data-admin-only hidden>
             <div class="panel-heading">
               <div>
@@ -577,9 +756,25 @@
                 <input id="meetRecordingsAdminOnlyToggle" type="checkbox">
                 <span>
                   <strong>ไฟล์บันทึกเปิดได้เฉพาะผู้ดูแล</strong>
-                  <small>ปิด (ค่าแนะนำ): ผู้จองและผู้ร่วมจัดได้สิทธิ์ผู้แก้ไขไฟล์ เปิด ดาวน์โหลด และแชร์ต่อเองได้ — เปิด: หลังย้ายไฟล์ ระบบเอาสิทธิ์ของผู้ร่วมจัดออก เหลือเฉพาะบัญชีระบบ เจ้าของโฟลเดอร์ และผู้ดูแล</small>
+                  <small>ปิด (ค่าแนะนำ): แต่ละการประชุมมีโฟลเดอร์ของตัวเองในโฟลเดอร์ฝ่าย ผู้จองและผู้ร่วมจัด ดูและดาวน์โหลดได้ (ลบ/ย้ายไฟล์ไม่ได้) — เปิด: ไม่แชร์โฟลเดอร์ และเอาสิทธิ์ของผู้ร่วมจัดออกจากไฟล์ เหลือเฉพาะบัญชีระบบ เจ้าของโฟลเดอร์ และผู้ดูแล</small>
                 </span>
               </label>
+              <label class="feature-toggle">
+                <input id="meetingSummaryToggle" type="checkbox">
+                <span>
+                  <strong>สรุปประชุมอัตโนมัติจากวิดีโอ (Gemini — รองรับภาษาไทย)</strong>
+                  <small>หลังประชุมออนไลน์ ระบบส่งวิดีโอที่บันทึกไว้ให้ Gemini ฟังแล้วสรุป: หัวข้อ แนวทาง ข้อสรุป งานที่ต้องทำ นัดอัปเดต ประชุมครั้งต่อไป คำถามทิ้งท้าย — ได้สไลด์แนวนอนมีกราฟ และเอกสารสรุปในโฟลเดอร์ประชุม (ตรวจทุก 15 นาที)</small>
+                  <small id="meetingSummaryHint" class="field-hint"></small>
+                </span>
+              </label>
+              <div class="field full" id="meetingSummaryKeyField">
+                <label for="meetingSummaryKeyInput">Gemini API key (สร้างฟรีที่ aistudio.google.com/apikey)</label>
+                <div class="attendee-entry">
+                  <input id="meetingSummaryKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="วาง API key ที่นี่">
+                  <button type="button" class="secondary" id="meetingSummaryKeySaveButton">ตรวจและบันทึกคีย์</button>
+                </div>
+                <small class="field-hint">ระบบตรวจกับ Google ก่อนบันทึก และเลือกรุ่น Gemini ที่ใช้ได้ให้เอง คีย์จะไม่แสดงกลับมาอีก (ลบคีย์: เว้นว่างแล้วกดบันทึก)</small>
+              </div>
               <label class="feature-toggle">
                 <input id="meetAutoEndToggle" type="checkbox">
                 <span>
@@ -613,7 +808,7 @@
               <p id="assetDepartmentList" class="helper-text"></p>
               <div id="extraDepartmentList" class="department-chips"></div>
               <div class="inline-field">
-                <input id="departmentNameInput" type="text" placeholder="เช่น ผู้บริหาร" maxlength="60" autocomplete="off">
+                <input id="departmentNameInput" type="text" placeholder="เช่น บริหารสำนักงาน" maxlength="60" autocomplete="off">
                 <button type="button" class="secondary" id="departmentAddButton" disabled>เพิ่มฝ่าย</button>
               </div>
               <small class="field-hint">ฝ่ายจากระบบทรัพย์สินดึงมาอัตโนมัติ (ลบที่นี่ไม่ได้) — เพิ่มได้เฉพาะฝ่ายที่ไม่มีในระบบทรัพย์สิน ไฟล์บันทึกการประชุมแยกโฟลเดอร์ตามฝ่าย</small>
@@ -736,10 +931,11 @@
         <p id="attendeeModalMeta"></p>
         <p id="attendeeModalRequester" class="field-hint"></p>
         <div class="attendee-entry">
-          <input id="attendeeModalInput" type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@company.com" aria-label="อีเมลผู้ร่วมจัด">
+          <input id="attendeeModalInput" type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์ชื่อหรืออีเมล" list="contactOptions" aria-label="อีเมลผู้ร่วมจัด">
           <button type="button" class="secondary" id="attendeeModalAddButton">+ เพิ่ม</button>
         </div>
         <small id="attendeeModalError" class="field-error" role="alert" hidden></small>
+        <div id="attendeeModalRecent" class="contact-recent" hidden></div>
         <ul id="attendeeModalList" class="attendee-list" aria-label="รายชื่อผู้ร่วมจัด"></ul>
         <small id="attendeeModalCounter" class="field-hint attendee-counter" aria-live="polite"></small>
         <p class="field-hint">เมื่อบันทึก ระบบตั้งคนที่เพิ่มเป็นผู้ร่วมจัดใน Meet และ Google Calendar ส่งคำเชิญให้ แจ้งยกเลิกให้คนที่ถูกลบ และแจ้งการเปลี่ยนแปลงให้ผู้ร่วมจัดเดิม</p>
@@ -769,7 +965,9 @@
       </div>
     </div>
 
+    <datalist id="contactOptions"></datalist>
     <div id="toast" class="toast" hidden></div>
+    <script>window.__BOOTSTRAP = <?!= bootstrapJson ?>;</script>
     <?!= include('Client'); ?>
   </body>
 </html>

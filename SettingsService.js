@@ -15,7 +15,10 @@ var SettingsService = (function () {
     meet_recordings_admin_only: 'Only the admins keep access to Google Meet recordings; when off, the requester and co-hosts of the booking can edit and share them.',
     extra_departments: 'Departments admins added (JSON list) on top of the staff departments of the asset system.',
     meet_auto_end_enabled: 'Automatically end online meeting when 1 participant remains for the specified duration.',
-    meet_auto_end_minutes: 'Minutes to wait before auto ending an online meeting when 1 participant remains.'
+    meet_auto_end_minutes: 'Minutes to wait before auto ending an online meeting when 1 participant remains.',
+    meeting_summary_enabled: 'After an online meeting, send its recording (Thai speech) to the Gemini API and put a summary deck (Google Slides, landscape, with charts) and a summary Doc in the meeting folder. Needs Script Property GEMINI_API_KEY.',
+    meeting_summary_model: 'Gemini model used for meeting summaries.',
+    meeting_summary_fallback_model: 'Gemini model tried when the main model\'s (free) quota is used up; empty = wait for the quota.'
   };
 
   function get(key, fallback) {
@@ -111,7 +114,10 @@ var SettingsService = (function () {
       meetAutoEndEnabled: getBoolean('meet_auto_end_enabled', true),
       meetAutoEndMinutes: autoEndMinutes(),
       meetRecordingsAdminOnly: getBoolean('meet_recordings_admin_only', true),
-      maxMeetingAttendees: maxMeetingAttendees()
+      maxMeetingAttendees: maxMeetingAttendees(),
+      meetingSummaryEnabled: getBoolean('meeting_summary_enabled', false),
+      meetingSummaryReady: !!String(PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || '').trim(),
+      meetingSummaryModel: String(get('meeting_summary_model', '') || '')
     };
   }
 

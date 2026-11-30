@@ -508,6 +508,97 @@
     box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.2), inset 0 0 0 1px #2563eb;
   }
 
+  /* Meeting priority: required radio cards, colour-coded by level */
+  .priority-toggle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .priority-toggle label {
+    position: relative;
+    display: block;
+    padding: 10px 12px 10px 38px;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid var(--priority-color, #94a3b8);
+    border-radius: 6px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: all 140ms ease;
+  }
+
+  .priority-toggle label:hover {
+    border-color: #94a3b8;
+    border-left-color: var(--priority-color, #94a3b8);
+  }
+
+  .priority-toggle input {
+    position: absolute;
+    top: 13px;
+    left: 12px;
+    width: 16px;
+    min-height: 16px;
+    accent-color: var(--priority-color, #2563eb);
+  }
+
+  .priority-toggle strong {
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .priority-toggle small {
+    display: block;
+    margin-top: 3px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .priority-toggle label:has(input:checked) {
+    background: var(--priority-bg, #eff6ff);
+    border-color: var(--priority-color, #2563eb);
+    box-shadow: inset 0 0 0 1px var(--priority-color, #2563eb);
+  }
+
+  .priority-urgent { --priority-color: #dc2626; --priority-bg: #fef2f2; }
+  .priority-high { --priority-color: #ea580c; --priority-bg: #fff7ed; }
+  .priority-normal { --priority-color: #2563eb; --priority-bg: #eff6ff; }
+  .priority-low { --priority-color: #64748b; --priority-bg: #f8fafc; }
+
+  .badge.priority-urgent,
+  .badge.priority-high,
+  .badge.priority-normal,
+  .badge.priority-low {
+    color: var(--priority-color);
+    background: var(--priority-bg);
+    border-color: var(--priority-color);
+  }
+
+  .badge.pending {
+    color: #b45309;
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+
+  .member-bar-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .account-form {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .master-key-field {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+  }
+
   .form-actions {
     display: flex;
     gap: 10px;
@@ -1380,6 +1471,54 @@
     font-size: 14px;
   }
 
+  .attendee-chip small {
+    color: #475569;
+    font-size: 12px;
+  }
+
+  /* Name for an email that is not a saved contact yet (optional) */
+  .attendee-chip .attendee-name {
+    width: 130px;
+    min-height: 26px;
+    padding: 2px 8px;
+    font-size: 13px;
+    border-radius: 999px;
+  }
+
+  /* Quick picks: people invited before */
+  .contact-recent {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 2px;
+  }
+
+  .contact-recent[hidden] {
+    display: none;
+  }
+
+  .contact-recent-label {
+    color: #64748b;
+    font-size: 13px;
+  }
+
+  .contact-pick {
+    min-height: 30px;
+    padding: 4px 10px;
+    color: #1e3a8a;
+    background: #ffffff;
+    border: 1px dashed #93c5fd;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: none;
+  }
+
+  .contact-pick:hover {
+    background: #eff6ff;
+  }
+
   .attendee-chip span {
     overflow-wrap: anywhere;
   }
@@ -1755,6 +1894,7 @@
 
     .booking-form,
     .meeting-toggle,
+    .priority-toggle,
     .time-fields,
     .filter-grid,
     .calendar-summary,
@@ -1780,6 +1920,15 @@
     .admin-subnav button {
       width: 100%;
       justify-content: center;
+    }
+
+    /* Quick picks stay small and wrap side by side on phones */
+    .contact-recent .contact-pick {
+      width: auto;
+    }
+
+    .contact-recent-label {
+      width: 100%;
     }
   }
 

@@ -1,0 +1,21 @@
+{
+  "name": "reservation-system",
+  "version": "1.7.4",
+  "private": true,
+  "description": "ระบบจองห้องประชุม (Google Apps Script + Google Sheets + Google Calendar/Meet) — ชุดทดสอบอัตโนมัติและสคริปต์ deploy",
+  "type": "commonjs",
+  "scripts": {
+    "check": "node tools/qa-check.js",
+    "test": "node --test --test-reporter=spec \"tests/**/*.test.js\"",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"**/*.gs\" --test-coverage-include=\"**/Client.html\" --test-coverage-include=\"scripts/**/*.js\" --test-coverage-include=\"tools/**/*.js\" --test-coverage-lines=100 --test-coverage-branches=94 --test-coverage-functions=100 \"tests/**/*.test.js\"",
+    "verify": "npm run check && npm run coverage",
+    "deploy": "node scripts/deploy.js",
+    "coverage:report": "node scripts/coverage-report.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
