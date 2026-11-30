@@ -1,45 +1,41 @@
-# HANDOFF — ระบบจองห้องประชุม (V2.5.1 → ตรวจบัค + ฟีเจอร์สรุปประชุมจากวิดีโอ)
+# HANDOFF — ระบบจองห้องประชุม (V2.5.1 → V2.7.0: แก้บัค + สรุปประชุมจากวิดีโอ + อีเมลแจ้ง)
 
 ## 1. เป้าหมายงาน
-- นำโค้ดล่าสุด `Reservation_System-V2.5.1-20261130.zip` เข้า repo แล้วไล่หาบัคที่ทำให้ข้อมูลเสียหาย/ระบบช้า แล้วแก้
-- เพิ่มฟีเจอร์: ประชุมเสร็จ + วิดีโอถูกจัดเก็บแล้ว → สรุปเนื้อหา (หัวข้อ แนวทาง ข้อสรุป อัปเดต/วันที่ คำถามทิ้งท้าย ประชุมครั้งต่อไป)
-  พร้อมกราฟ เป็นสไลด์แนวนอน/เอกสาร ทั้งหมดอยู่ใน Google — ผู้ใช้แจ้งว่า Meet สรุปได้แค่อังกฤษ ไทยไม่มี จึงใช้ "วิดีโอ" เป็นต้นทาง
+- นำโค้ด `Reservation_System-V2.5.1-20261130.zip` เข้า repo ไล่หาบัคที่ทำให้ข้อมูลเสียหาย/ช้า แล้วแก้
+- สรุปประชุมออนไลน์จากวิดีโอ (Meet สรุปภาษาไทยไม่ได้) เป็นสไลด์แนวนอนมีกราฟ + เอกสาร ใช้ Gemini **ฟรีเท่านั้น** (ผู้ใช้ไม่ยอมเสียเงิน)
+- สรุปเฉพาะประชุมที่เริ่มหลังเปิดใช้ (30 พ.ย. 2026 11:40 น.) — ประชุมเก่า (มีสัมภาษณ์งาน) ไม่สรุป
+- อีเมลแจ้งครั้งเดียวต่อประชุม ถึงผู้จอง + ผู้ร่วมจัด เมื่อวิดีโอ + สรุปพร้อม
 
-## 2. ทำเสร็จแล้ว (branch `v2.5.1-import`, ยังไม่ commit)
-- นำเข้า V2.5.1: `*.gs` เดิม → `*.js` (รูปแบบ clasp pull), เพิ่ม ContactService, package.json, tests/
-- `.claspignore` กัน tests/, node_modules/, tools/ ไม่ให้ push ขึ้น Apps Script
-- แก้บัค server + Client (รายละเอียดใน `DAILY_2026-11-30.md`)
-- ฟีเจอร์ใหม่: `MeetingSummaryService.js` (Drive video → Gemini Files API แบบ resumable หลายรอบ → สรุป JSON),
-  `SummarySlidesService.js` (Google Slides แนวนอน + กราฟวาดด้วย shape), `NotebookLmService.js` (เสริม, ปิดไว้),
-  ชีตใหม่ `meeting_summaries`, ปุ่ม/ลิงก์ในหน้าเว็บ, คู่มือ `MEETING_SUMMARY_SETUP.md`
-- ผู้ใช้เลือก **Gemini API free tier** (≤10 ประชุม/วัน, ≤8 ชม./วัน, ยาวสุด ~3 ชม.): แบ่งช่วง 90 นาที + รวมสรุป,
-  เว้น 65 วินาทีระหว่างช่วง, สลับไป Flash-Lite เมื่อโควต้าหมด, สถานะ QUOTA รอเอง; ตัวอย่างผลลัพธ์ใน `samples/meeting-summary/`
-- เทสต์ 100/100 ผ่าน: `node --test "tests/**/*.test.js"` (ต้อง `npm install` ก่อน)
+## 2. ทำเสร็จแล้ว (ใช้งานจริงแล้ว)
+- โค้ด: branch `v2.5.1-import` (ยังไม่ push GitHub / ยังไม่ merge `dev`)
+- โปรเจกต์จริง `1nNH_gax…` deployment `AKfycbzKZ…` = **version 21 (V2.7.0)** รันในนาม info@dentcos.com ✅
+- Cloud project `reservation-system-511004`: เปิด Slides API แล้ว; info@dentcos.com เปิด 2SV แล้ว
+- Gemini key (AI Studio ของ info, "Default Gemini Project" ไม่มี billing) ใส่ผ่านหน้าแอดมินแล้ว: รุ่นหลัก gemini-3.6-flash, สำรอง gemini-3.5-flash-lite
+- สิทธิ์ส่งอีเมล (script.send_mail) — info กด Allow แล้ว 11:54 น.; ทริกเกอร์ทุกตัวรันเสร็จสมบูรณ์หลังจากนั้น
+- settings: meeting_summary_enabled=TRUE, meeting_summary_since=2026-11-30T04:40:00Z (ค่าเริ่มต้นในโค้ด), meeting_ready_email_enabled=true
+- วิดีโอสัมภาษณ์ (booking 459a6498…) ที่รอบ 11:44 ส่งไปบางส่วนก่อนมีตัวกรอง → ยกเลิกการอัปโหลดแล้ว สถานะ SKIPPED (11:59 น.)
+- เทสต์ 111/111 (`npm install` แล้ว `node --test "tests/**/*.test.js"`)
 
 ## 3. กำลังทำค้าง
-- โค้ดอยู่บน branch `v2.5.1-import` (commit ล่าสุด: accept new Gemini key format) ยังไม่ push GitHub / ยังไม่ merge dev
-- โปรเจกต์จริง `1nNH_gax…` deployment `AKfycbzKZ…` ใช้ **version 20 (V2.6.3)** — ตรวจแล้ว: runningAs info@dentcos.com, สคริปต์หน้าเว็บคอมไพล์ผ่าน, กดแท็บได้ ✅
-- เหตุการณ์ 30 พ.ย.: version 17-19 หน้าเว็บกดไม่ได้ (Apps Script ตัด `//` ใน regex หลัง `&&` บรรทัด `/^https?:\/\//i` ที่มีมาตั้งแต่ V2.5.1) → แก้เป็น `[/][/]` + เทสต์ `tests/server/served-page.test.js` จำลองการตัดของ Google
-- ตรวจหน้าเว็บที่ Google ส่งจริง: ดึงด้วย curl แล้วถอด `goog.script.init(...)` → `userHtml` → คอมไพล์ <script>
-- เปิด Slides API ใน `reservation-system-511004` แล้ว (Drive API เปิดอยู่แล้ว); info@dentcos.com เปิด 2SV แล้ว (Cloud console บังคับตั้งแต่ 2 พ.ย. 2026)
-- สร้าง Gemini API key "Reservation System - meeting summary" ใน AI Studio ของ info@dentcos.com (Default Gemini Project, ไม่มี billing = free tier)
-- เหลือ: ผู้ใช้วาง key ในหน้าแอดมิน + เปิดสวิตช์ (Claude กรอก key/รหัสผ่านแทนไม่ได้)
+- ไม่มี — รอประชุมออนไลน์จริงครั้งแรกหลังเปิดใช้ เพื่อดูผลสรุป + อีเมลจริง
 
 ## 4. ขั้นต่อไป
-1. ผู้ใช้: เปิดเว็บใน **หน้าต่าง Incognito** (Chrome ที่ล็อกอินหลายบัญชีจะขึ้น "ไม่สามารถเปิดไฟล์ได้" — ปัญหาของ Apps Script ไม่ใช่โค้ด)
-   → แท็บผู้ดูแล → ล็อกอิน → ตั้งค่าฟีเจอร์ → วาง key (AI Studio → API Keys → Copy key) → "ตรวจและบันทึกคีย์" → ติ๊ก "สรุปประชุมอัตโนมัติจากวิดีโอ" → บันทึก
-2. ทดสอบกับประชุมจริงที่มีวิดีโอ: รายการจอง → "สรุปประชุมจากวิดีโอ"
-3. ย้อนกลับเว็บ: Manage deployments → เลือก version 16 (V2.5.1)
-4. `tools/qa-check.js` ในเครื่องเป็นเวอร์ชันเก่า (ไม่มากับ zip)
+1. หลังประชุมออนไลน์ครั้งถัดไปจบ ~15–60 นาที: ตรวจชีต `meeting_summaries` (status DONE, slidesUrl, docUrl) และ `meeting_notifications` (kind FULL)
+2. ถ้าสถานะ QUOTA บ่อย → ดูโควต้าที่ AI Studio → Usage
+3. ข้อเสนอที่ยังไม่ได้ทำ: ช่อง "ไม่ต้องสรุปประชุมนี้" ตอนจอง (เช่นสัมภาษณ์งาน) เพราะ free tier Google อาจนำข้อมูลไปใช้
+4. merge `v2.5.1-import` → `dev` และ push GitHub เมื่อผู้ใช้อนุญาต
+5. `tools/qa-check.js` ในเครื่องเป็นเวอร์ชันเก่า (ไม่มากับ zip)
 
-## 5. กฎ/ความชอบของลูกค้า
-- คุยภาษาไทยเสมอ
+## 5. กฎ/ความชอบของลูกค้า + วิธีทำงานกับระบบนี้
+- คุยภาษาไทยเสมอ; Gemini ฟรีเท่านั้น ห้ามเปิด billing
 - ห้ามจองย้อนหลัง (เกิน 15 นาที) — กฎเจ้าของ 25 พ.ย. 2026
-- ระบบจริงรันด้วยบัญชี Workspace info@dentcos.com; ห้ามเพิ่ม OAuth scope โดยไม่บอก (ทริกเกอร์หยุดจนกว่าจะ authorize ใหม่)
-  — ฟีเจอร์สรุปไม่ต้องเพิ่ม scope (ใช้ drive scope เดิม + API key ของ Gemini)
-- transcript/Gemini notes ของ Meet ไม่รองรับภาษาไทย → สรุปจากวิดีโอเท่านั้น (ข้อความของ Meet ใช้เป็นข้อมูลเสริม)
-- ใช้ฟรี (Gemini free tier) — ผู้ใช้อนุญาตให้ตัดสินใจเองได้ (30 พ.ย. 2026)
-- ผู้ใช้ส่งรหัสผ่าน production มาในแชท — ไม่ใช้ ไม่บันทึก แนะนำให้เปลี่ยนรหัส
+- push: `python -I tools/safe_push.py 1nNH_gaxdCyPkdCzIUAOokOkQ61g3FZvxNL9iOAtPosJLMe2g3KBLl4a_` (clasp ล็อกอิน tsmile.it.official) — ทริกเกอร์ใช้ HEAD ทันที
+- web app ต้อง deploy ในนาม **info@dentcos.com** (Chrome: script.google.com/u/1/…) → Manage deployments → ✏️ → เลือก version → Deploy; ย้อนกลับ = เลือก version 16
+- เพิ่ม OAuth scope = info ต้องรันฟังก์ชันใน editor แล้วกด Allow (ทริกเกอร์หยุดระหว่างนั้น)
+- **Apps Script ตัด `//` comment ตอนส่งหน้าเว็บ** และไม่รู้จัก regex หลัง `&&` → ห้ามมี `//` ใน regex literal ของ Client.html (ใช้ `[/][/]`); มีเทสต์ `tests/server/served-page.test.js`
+- ตรวจหน้าเว็บที่ Google ส่งจริง: `curl -sL <exec url>` → ถอด `goog.script.init("…")` → `userHtml` → คอมไพล์ `<script>`
+- Chrome ที่ล็อกอินหลายบัญชีเปิดเว็บ Apps Script ไม่ได้ ("ไม่สามารถเปิดไฟล์ได้") → ใช้ Incognito
+- ห้ามกรอก API key/รหัสผ่านแทนผู้ใช้ ผู้ใช้ส่งรหัส production มาในแชท — ไม่ใช้ ไม่บันทึก แนะนำให้เปลี่ยน
 
 ## 6. Updated
-2026-11-30 — Claude Opus 5.5 (Claude Code desktop)
+2026-11-30 12:05 — Claude Opus 5.5 (Claude Code desktop)
