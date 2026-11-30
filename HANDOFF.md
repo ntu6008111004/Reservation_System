@@ -17,19 +17,18 @@
 - เทสต์ 100/100 ผ่าน: `node --test "tests/**/*.test.js"` (ต้อง `npm install` ก่อน)
 
 ## 3. กำลังทำค้าง
-- commit `888d936` บน branch `v2.5.1-import` (ยังไม่ push GitHub / ยังไม่ merge dev)
-- push โค้ดขึ้นโปรเจกต์จริง `1nNH_gax…` แล้ว (safe_push, ยืนยันก่อนว่าบน Google = V2.5.1 ทุกไฟล์) + สร้าง **version 17**
-- เว็บจริง (deployment `AKfycbzKZ…`) ยังใช้ **version 16** — รอผู้ใช้ทำ 4 ขั้นด้านล่าง
-- ทริกเกอร์ (Auto-end, จัดไฟล์บันทึก) ใช้โค้ดใหม่แล้ว (ทริกเกอร์รัน HEAD) ฟีเจอร์สรุปยังปิดอยู่
+- โค้ดอยู่บน branch `v2.5.1-import` (commit ล่าสุด: accept new Gemini key format) ยังไม่ push GitHub / ยังไม่ merge dev
+- โปรเจกต์จริง `1nNH_gax…` = version 18, deployment `AKfycbzKZ…` ใช้ **version 18 (V2.6.1)** แล้ว — ตรวจ health: runningAs info@dentcos.com ✅
+- เปิด Slides API ใน `reservation-system-511004` แล้ว (Drive API เปิดอยู่แล้ว); info@dentcos.com เปิด 2SV แล้ว (Cloud console บังคับตั้งแต่ 2 พ.ย. 2026)
+- สร้าง Gemini API key "Reservation System - meeting summary" ใน AI Studio ของ info@dentcos.com (Default Gemini Project, ไม่มี billing = free tier)
+- เหลือ: ผู้ใช้วาง key ในหน้าแอดมิน + เปิดสวิตช์ (Claude กรอก key/รหัสผ่านแทนไม่ได้)
 
-## 4. ขั้นต่อไป (ผู้ใช้ทำ — ผมทำแทนไม่ได้: กรอก API key / deploy ในนาม info@dentcos.com)
-1. เปิด Slides API: https://console.cloud.google.com/apis/library/slides.googleapis.com?project=reservation-system-511004
-2. Deploy version 17 (ล็อกอิน info@dentcos.com): Apps Script → Deploy → Manage deployments → ✏️ → Version 17 → Deploy (URL เดิม)
-   ย้อนกลับ: เลือก Version 16
-3. สร้าง key ที่ https://aistudio.google.com/apikey → "สร้างในโปรเจกต์ใหม่" (ให้เป็น free tier)
-4. เว็บจองห้อง → แท็บผู้ดูแล → ตั้งค่าฟีเจอร์ → วาง key → "ตรวจและบันทึกคีย์" → ติ๊ก "สรุปประชุมอัตโนมัติจากวิดีโอ" → บันทึก
-5. ตรวจหลัง deploy: POST {"action":"health"} → ต้องได้ runningAs info@dentcos.com; POST {"action":"adminMeetingSummaryStatus"} → ต้องได้ "Admin session token is required" (v16 จะได้ Unknown API action)
-6. `tools/qa-check.js` ในเครื่องเป็นเวอร์ชันเก่า (ไม่มากับ zip)
+## 4. ขั้นต่อไป
+1. ผู้ใช้: เปิดเว็บใน **หน้าต่าง Incognito** (Chrome ที่ล็อกอินหลายบัญชีจะขึ้น "ไม่สามารถเปิดไฟล์ได้" — ปัญหาของ Apps Script ไม่ใช่โค้ด)
+   → แท็บผู้ดูแล → ล็อกอิน → ตั้งค่าฟีเจอร์ → วาง key (AI Studio → API Keys → Copy key) → "ตรวจและบันทึกคีย์" → ติ๊ก "สรุปประชุมอัตโนมัติจากวิดีโอ" → บันทึก
+2. ทดสอบกับประชุมจริงที่มีวิดีโอ: รายการจอง → "สรุปประชุมจากวิดีโอ"
+3. ย้อนกลับเว็บ: Manage deployments → เลือก version 16 (V2.5.1)
+4. `tools/qa-check.js` ในเครื่องเป็นเวอร์ชันเก่า (ไม่มากับ zip)
 
 ## 5. กฎ/ความชอบของลูกค้า
 - คุยภาษาไทยเสมอ
