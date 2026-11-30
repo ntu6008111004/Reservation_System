@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>อัปเดตระบบจองห้องประชุม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #2f3437;
+    --soft: #6b7176;
+    --faint: #9aa0a4;
+    --paper: #fbf8f3;
+    --card: #ffffff;
+    --line: #ebe5dc;
+    --blue: #5b7fae;
+    --blue-soft: #e8eef6;
+    --sage: #7d9c8c;
+    --sage-soft: #e7efe9;
+    --sand: #c9a46a;
+    --sand-soft: #f6efe2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { height: 297mm; overflow: hidden; }
+  body {
+    width: 210mm; height: 297mm; overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans Thai', 'Leelawadee UI', sans-serif;
+    font-weight: 400;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  /* One A4 page: the content is laid out on a slightly larger sheet and scaled down to fit. */
+  .page { padding: 13mm 15mm 10mm; width: 222.2mm; height: 314.3mm; display: flex; flex-direction: column;
+          transform: scale(0.945); transform-origin: 0 0; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6mm; }
+  .eyebrow { font-size: 9pt; letter-spacing: .12em; color: var(--blue); font-weight: 500; margin: 0 0 2mm; }
+  h1 { font-size: 20pt; font-weight: 600; margin: 0; line-height: 1.25; }
+  .lede { font-size: 10pt; color: var(--soft); margin: 2.5mm 0 0; font-weight: 300; line-height: 1.55; }
+  .date { text-align: right; font-size: 9pt; color: var(--faint); line-height: 1.6; white-space: nowrap; }
+  .date b { display: block; color: var(--ink); font-weight: 500; font-size: 10pt; }
+
+  .flow { position: relative; margin: 0; padding: 0; list-style: none; }
+  .flow::before {
+    content: ''; position: absolute; left: 6.5mm; top: 8mm; bottom: 8mm;
+    border-left: 1.4px dashed #d9d1c4;
+  }
+  .step { position: relative; display: grid; grid-template-columns: 13mm 1fr 44mm; gap: 4mm; align-items: center; margin-bottom: 3mm; }
+  .icon {
+    width: 13mm; height: 13mm; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--card); border: 1px solid var(--line);
+    position: relative; z-index: 1;
+  }
+  .icon svg { width: 6.5mm; height: 6.5mm; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 4mm;
+    padding: 2.6mm 4.5mm;
+  }
+  .num { font-size: 8pt; color: var(--faint); font-weight: 500; letter-spacing: .06em; }
+  .card h2 { font-size: 11.5pt; font-weight: 600; margin: 0 0 .6mm; }
+  .card p { margin: 0; font-size: 9.4pt; line-height: 1.5; color: var(--soft); }
+  .card p b { color: var(--ink); font-weight: 500; }
+  .aside { width: 44mm; display: flex; justify-content: center; }
+  .aside svg { width: 44mm; height: auto; }
+
+  .chip { display: inline-block; font-size: 8.5pt; padding: .4mm 2.2mm; border-radius: 10mm; margin-right: 1mm; }
+  .chip.blue { background: var(--blue-soft); color: var(--blue); }
+  .chip.sage { background: var(--sage-soft); color: #5d7d6d; }
+  .chip.sand { background: var(--sand-soft); color: #9a7a43; }
+
+  .bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-top: 2mm; }
+  .note { border-radius: 4mm; padding: 3.6mm 4.5mm; }
+  .note h3 { font-size: 11pt; font-weight: 600; margin: 0 0 2mm; display: flex; align-items: center; gap: 2mm; }
+  .note h3 svg { width: 4.8mm; height: 4.8mm; }
+  .note ul { margin: 0; padding-left: 4.5mm; }
+  .note li { font-size: 9pt; line-height: 1.5; color: var(--soft); margin-bottom: .8mm; }
+  .note li b { color: var(--ink); font-weight: 500; }
+  .note.tips { background: var(--sage-soft); }
+  .note.limits { background: var(--sand-soft); }
+
+  footer { margin-top: auto; padding-top: 3mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: var(--faint); border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div>
+      <p class="eyebrow">ระบบจองห้องประชุม · อัปเดตใหม่</p>
+      <h1>ประชุมออนไลน์จบแล้ว<br>ได้สไลด์สรุปส่งถึงอีเมล</h1>
+      <p class="lede">ระบบบันทึกวิดีโอ ฟังเสียงภาษาไทย แล้วสรุปเป็นสไลด์และเอกสารให้เอง<br>ใช้ลิงก์เดิม ไม่ต้องติดตั้งอะไรเพิ่ม (เปิดหน้าเว็บค้างไว้ให้กดรีเฟรช 1 ครั้ง)</p>
+    </div>
+    <div class="date"><b>30 พฤศจิกายน 2569</b>เวอร์ชัน 2.8</div>
+  </header>
+
+  <ol class="flow">
+
+    <!-- 1 -->
+    <li class="step">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#5b7fae" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 14l2.2 2.2L15.5 12"/></svg>
+      </div>
+      <div class="card">
+        <span class="num">ขั้นที่ 1</span>
+        <h2>จองห้อง แบบ “ประชุมออนไลน์”</h2>
+        <p>ใส่<b>อีเมลตัวเอง</b>และ<b>อีเมลคนที่ร่วมประชุม</b> (ผู้ร่วมจัด อย่างน้อย 1 คน) ทุกคนได้อีเมลเชิญพร้อมลิงก์ Google Meet</p>
+      </div>
+      <div class="aside">
+        <svg width="34mm" height="16mm" viewBox="0 0 130 60">
+          <rect x="1" y="6" width="128" height="48" rx="9" fill="#fff" stroke="#ebe5dc"/>
+          <rect x="12" y="18" width="40" height="9" rx="4.5" fill="#e8eef6"/>
+          <text x="32" y="25" font-size="6.5" text-anchor="middle" fill="#5b7fae" font-family="IBM Plex Sans Thai">ฉัน@gmail</text>
+          <rect x="56" y="18" width="34" height="9" rx="4.5" fill="#e8eef6"/>
+          <text x="73" y="25" font-size="6.5" text-anchor="middle" fill="#5b7fae" font-family="IBM Plex Sans Thai">ทีม@gmail</text>
+          <rect x="12" y="33" width="32" height="9" rx="4.5" fill="#e7efe9"/>
+          <text x="28" y="40" font-size="6.5" text-anchor="middle" fill="#5d7d6d" font-family="IBM Plex Sans Thai">+ เพิ่มอีเมล</text>
+        </svg>
+      </div>
+    </li>
+
+    <!-- 2 -->
+    <li class="step">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#5b7fae" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3"/><circle cx="7" cy="10.5" r="1.3" fill="#d98a7a" stroke="none"/></svg>
+      </div>
+      <div class="card">
+        <span class="num">ขั้นที่ 2</span>
+        <h2>เข้าประชุมตามปกติ</h2>
+        <p>กดลิงก์ Meet จากอีเมล เมื่อผู้ร่วมจัดเข้าห้อง <b>ระบบเริ่มบันทึกวิดีโอให้เอง</b> คุยกันได้ตามสบาย</p>
+      </div>
+      <div class="aside">
+        <svg width="34mm" height="16mm" viewBox="0 0 130 60">
+          <rect x="1" y="6" width="128" height="48" rx="9" fill="#fff" stroke="#ebe5dc"/>
+          <rect x="10" y="14" width="34" height="24" rx="5" fill="#e8eef6"/><circle cx="27" cy="23" r="4.5" fill="#b9c9de"/><rect x="20" y="29" width="14" height="5" rx="2.5" fill="#b9c9de"/>
+          <rect x="48" y="14" width="34" height="24" rx="5" fill="#e7efe9"/><circle cx="65" cy="23" r="4.5" fill="#b7cdbf"/><rect x="58" y="29" width="14" height="5" rx="2.5" fill="#b7cdbf"/>
+          <rect x="86" y="14" width="34" height="24" rx="5" fill="#f6efe2"/><circle cx="103" cy="23" r="4.5" fill="#e2cfa8"/><rect x="96" y="29" width="14" height="5" rx="2.5" fill="#e2cfa8"/>
+          <circle cx="16" cy="46" r="2.6" fill="#d98a7a"/><text x="22" y="48.4" font-size="6.5" fill="#9aa0a4" font-family="IBM Plex Sans Thai">กำลังบันทึก</text>
+        </svg>
+      </div>
+    </li>
+
+    <!-- 3 -->
+    <li class="step">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#7d9c8c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 012-2h4l2 2.2h7a2 2 0 012 2v7.8a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/><path d="M10.5 12.2v3.6l3-1.8z" fill="#7d9c8c"/></svg>
+      </div>
+      <div class="card">
+        <span class="num">ขั้นที่ 3</span>
+        <h2>จบประชุม วิดีโอเข้าโฟลเดอร์ให้เอง</h2>
+        <p>ระบบตั้งชื่อและย้ายวิดีโอเข้า<b>โฟลเดอร์ของการประชุมนั้น</b>ใน Google Drive ผู้จองและผู้ร่วมจัดเปิดดูได้</p>
+      </div>
+      <div class="aside">
+        <svg width="34mm" height="16mm" viewBox="0 0 130 60">
+          <path d="M22 16a5 5 0 015-5h20l6 6h50a5 5 0 015 5v24a5 5 0 01-5 5H27a5 5 0 01-5-5z" fill="#e7efe9"/>
+          <rect x="34" y="26" width="56" height="8" rx="4" fill="#fff"/><text x="62" y="32.2" font-size="6" text-anchor="middle" fill="#5d7d6d" font-family="IBM Plex Sans Thai">Meet 30112569.mp4</text>
+          <rect x="34" y="37" width="40" height="7" rx="3.5" fill="#fff" opacity=".7"/>
+        </svg>
+      </div>
+    </li>
+
+    <!-- 4 -->
+    <li class="step">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9a46a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.6 4.4L18 9.5l-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+      </div>
+      <div class="card">
+        <span class="num">ขั้นที่ 4</span>
+        <h2>ระบบหลังบ้านสรุปประชุมให้</h2>
+        <p>AI ฟังเสียงภาษาไทย แล้วทำ<b>สไลด์สรุปแนวนอนพร้อมกราฟ</b>และ<b>เอกสารสรุป</b> วางไว้ในโฟลเดอร์ประชุม</p>
+        <p style="margin-top:1.4mm"><span class="chip blue">หัวข้อ & แนวทาง</span><span class="chip sage">ข้อสรุป</span><span class="chip sand">งานที่ต้องทำ · ใคร · เมื่อไร</span><span class="chip blue">นัดครั้งต่อไป</span></p>
+      </div>
+      <div class="aside">
+        <svg width="34mm" height="19.5mm" viewBox="0 0 130 74">
+          <rect x="1" y="1" width="128" height="72" rx="6" fill="#fff" stroke="#ebe5dc"/>
+          <rect x="1" y="1" width="128" height="3" rx="1.5" fill="#5b7fae"/>
+          <text x="10" y="16" font-size="7.5" fill="#5b7fae" font-weight="600" font-family="IBM Plex Sans Thai">เวลาที่คุยแต่ละหัวข้อ</text>
+          <rect x="10" y="25" width="70" height="7" rx="3.5" fill="#5b7fae"/>
+          <rect x="10" y="36" width="52" height="7" rx="3.5" fill="#7d9c8c"/>
+          <rect x="10" y="47" width="36" height="7" rx="3.5" fill="#c9a46a"/>
+          <rect x="10" y="58" width="22" height="7" rx="3.5" fill="#d98a7a"/>
+          <text x="84" y="31" font-size="6" fill="#9aa0a4" font-family="IBM Plex Sans Thai">35%</text>
+          <text x="66" y="42" font-size="6" fill="#9aa0a4" font-family="IBM Plex Sans Thai">28%</text>
+          <text x="50" y="53" font-size="6" fill="#9aa0a4" font-family="IBM Plex Sans Thai">20%</text>
+          <text x="36" y="64" font-size="6" fill="#9aa0a4" font-family="IBM Plex Sans Thai">12%</text>
+        </svg>
+      </div>
+    </li>
+
+    <!-- 5 -->
+    <li class="step">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#7d9c8c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+      </div>
+      <div class="card">
+        <span class="num">ขั้นที่ 5</span>
+        <h2>แจ้งทางอีเมล ครั้งเดียวจบ</h2>
+        <p>ผู้จองและผู้ร่วมจัดทุกคนได้อีเมล<b> 1 ฉบับ</b> มีภาพรวม ข้อสรุป งานที่ต้องทำ และลิงก์สไลด์ เอกสาร วิดีโอ ดูซ้ำได้ที่เมนู “รายการจอง”</p>
+      </div>
+      <div class="aside">
+        <svg width="34mm" height="16mm" viewBox="0 0 130 60">
+          <rect x="1" y="6" width="128" height="48" rx="9" fill="#fff" stroke="#ebe5dc"/>
+          <text x="12" y="20" font-size="7" fill="#2f3437" font-weight="600" font-family="IBM Plex Sans Thai">สรุปประชุม: แผนไตรมาส 1</text>
+          <rect x="12" y="25" width="90" height="4" rx="2" fill="#ebe5dc"/>
+          <rect x="12" y="32" width="70" height="4" rx="2" fill="#ebe5dc"/>
+          <rect x="12" y="41" width="30" height="8" rx="4" fill="#e8eef6"/><text x="27" y="46.8" font-size="5.5" text-anchor="middle" fill="#5b7fae" font-family="IBM Plex Sans Thai">สไลด์</text>
+          <rect x="45" y="41" width="30" height="8" rx="4" fill="#e7efe9"/><text x="60" y="46.8" font-size="5.5" text-anchor="middle" fill="#5d7d6d" font-family="IBM Plex Sans Thai">เอกสาร</text>
+          <rect x="78" y="41" width="30" height="8" rx="4" fill="#f6efe2"/><text x="93" y="46.8" font-size="5.5" text-anchor="middle" fill="#9a7a43" font-family="IBM Plex Sans Thai">วิดีโอ</text>
+        </svg>
+      </div>
+    </li>
+  </ol>
+
+  <section class="bottom">
+    <div class="note tips">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="#5d7d6d" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.2"/></svg>ควรรู้</h3>
+      <ul>
+        <li><b>เรื่องลับ</b> เช่น สัมภาษณ์งาน ติ๊ก “ไม่ต้องสรุปประชุมนี้ด้วย AI” ตอนจอง ยังได้วิดีโอและอีเมลลิงก์ตามปกติ</li>
+        <li>ต้องมี<b>ผู้ร่วมจัดเข้าห้องอย่างน้อย 1 คน</b> ไม่อย่างนั้นจะไม่มีวิดีโอ</li>
+        <li>สรุปโดย AI อาจคลาดเคลื่อน <b>ตรวจกับวิดีโอ</b>ก่อนใช้อ้างอิง</li>
+        <li>สรุปเฉพาะประชุมตั้งแต่ 30 พ.ย. 2569 เป็นต้นไป</li>
+      </ul>
+    </div>
+    <div class="note limits">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="#9a7a43" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>ข้อจำกัด (ใช้แบบฟรี)</h3>
+      <ul>
+        <li>รองรับ<b>ไม่เกินราว 10 ประชุมต่อวัน</b> (รวมไม่เกินราว 8 ชั่วโมง)</li>
+        <li>ประชุม<b>ยาวถึง 3 ชม.</b> ทำได้ ระบบแบ่งสรุปทีละช่วงแล้วรวมให้ จึงใช้เวลานานกว่า (ราว 1–2 ชม. หลังจบ)</li>
+        <li>ประชุมทั่วไปได้สรุปราว <b>30–60 นาที</b>หลังจบ</li>
+        <li>วันที่ใช้เยอะจนโควต้าเต็ม ระบบ<b>ต่อคิวให้เอง</b> (รีเซ็ตทุกวันราว 15:00 น.)</li>
+        <li>วิดีโอต้องไม่เกิน 2 GB · ใช้ Gemini ฟรี Google อาจนำข้อมูลไปพัฒนาบริการ</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <span>ระบบจองห้องประชุม · Tsmile</span>
+    <span>สอบถาม / แจ้งปัญหา: ฝ่าย IT</span>
+  </footer>
+</div>
+</body>
+</html>
