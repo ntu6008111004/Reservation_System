@@ -90,7 +90,8 @@ var MeetingSummaryService = (function () {
       AuditLogService.log(actor || 'ADMIN', 'GEMINI_KEY_REMOVED', 'settings', 'GEMINI_API_KEY', {});
       return { saved: false, removed: true, status: status() };
     }
-    if (!/^[A-Za-z0-9_\-]{20,120}$/.test(key)) throw new Error('รูปแบบ API key ไม่ถูกต้อง กรุณาคัดลอกจาก aistudio.google.com/apikey อีกครั้ง');
+    // Older keys look like "AIza…", newer ones like "AQ.Ab8…" (with dots).
+    if (!/^[A-Za-z0-9_.\-]{20,200}$/.test(key)) throw new Error('รูปแบบ API key ไม่ถูกต้อง กรุณาคัดลอกจาก aistudio.google.com/apikey อีกครั้ง');
     var response = UrlFetchApp.fetch(GEMINI_URL + 'models?pageSize=1000', { headers: { 'x-goog-api-key': key }, muteHttpExceptions: true });
     var code = response.getResponseCode();
     if (code === 400 || code === 401 || code === 403) throw new Error('Google ไม่รับ API key นี้ (' + code + ') กรุณาตรวจว่าคัดลอกครบ หรือสร้าง key ใหม่');

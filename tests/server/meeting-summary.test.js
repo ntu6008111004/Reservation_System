@@ -398,7 +398,7 @@ test('free quota used up: the fallback model answers; if it is used up too, the 
 test('the admin pastes the key: checked with Google, models picked from what the key can use, key never logged', () => {
   g.fresh();
   const sessionToken = g.loginAdmin();
-  const good = 'AIzaSyTESTKEY_1234567890abcdefghijk';
+  const good = 'AQ.Ab8TESTKEY_1234567890-abcdefghijk.xyz'; // the newer key format has dots
   g.mock.state.urlFetchHandler = (url, params) => {
     if (!/v1beta\/models\?pageSize=/.test(url)) return null;
     if (params.headers['x-goog-api-key'] !== good) return { code: 400, body: 'API key not valid' };
