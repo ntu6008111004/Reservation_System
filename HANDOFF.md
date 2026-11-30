@@ -18,7 +18,9 @@
 
 ## 3. กำลังทำค้าง
 - โค้ดอยู่บน branch `v2.5.1-import` (commit ล่าสุด: accept new Gemini key format) ยังไม่ push GitHub / ยังไม่ merge dev
-- โปรเจกต์จริง `1nNH_gax…` = version 18, deployment `AKfycbzKZ…` ใช้ **version 18 (V2.6.1)** แล้ว — ตรวจ health: runningAs info@dentcos.com ✅
+- โปรเจกต์จริง `1nNH_gax…` deployment `AKfycbzKZ…` ใช้ **version 20 (V2.6.3)** — ตรวจแล้ว: runningAs info@dentcos.com, สคริปต์หน้าเว็บคอมไพล์ผ่าน, กดแท็บได้ ✅
+- เหตุการณ์ 30 พ.ย.: version 17-19 หน้าเว็บกดไม่ได้ (Apps Script ตัด `//` ใน regex หลัง `&&` บรรทัด `/^https?:\/\//i` ที่มีมาตั้งแต่ V2.5.1) → แก้เป็น `[/][/]` + เทสต์ `tests/server/served-page.test.js` จำลองการตัดของ Google
+- ตรวจหน้าเว็บที่ Google ส่งจริง: ดึงด้วย curl แล้วถอด `goog.script.init(...)` → `userHtml` → คอมไพล์ <script>
 - เปิด Slides API ใน `reservation-system-511004` แล้ว (Drive API เปิดอยู่แล้ว); info@dentcos.com เปิด 2SV แล้ว (Cloud console บังคับตั้งแต่ 2 พ.ย. 2026)
 - สร้าง Gemini API key "Reservation System - meeting summary" ใน AI Studio ของ info@dentcos.com (Default Gemini Project, ไม่มี billing = free tier)
 - เหลือ: ผู้ใช้วาง key ในหน้าแอดมิน + เปิดสวิตช์ (Claude กรอก key/รหัสผ่านแทนไม่ได้)
